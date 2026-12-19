@@ -1,0 +1,650 @@
+svg { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Кнопки */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  overflow: hidden;
+  min-height: 52px;
+  padding: 0 26px;
+  color: var(--black);
+  background: linear-gradient(100deg, #f3f4f5, #a9adb2); /* шлифованное серебро из макета */
+  font-size: .8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.button > * { position: relative; flex: none; }
+.button--line { color: var(--white); background: rgb(10 10 11 / .35); box-shadow: inset 0 0 0 1px rgb(211 214 218 / .5); }
+.button::before {
+  content: "";
+  position: absolute;
+  inset: -10% auto -10% 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .75), transparent);
+  transform: translateX(-180%) skewX(-28deg);
+}
+.button--line::before { background: linear-gradient(90deg, transparent, rgb(255 255 255 / .22), transparent); }
+.button:active { opacity: .8; }
+.arrow { width: 18px; height: 11px; }
+.play { width: 22px; height: 22px; }
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--white);
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.icon-button svg { width: 24px; height: 24px; }
+@media (hover: hover) {
+  .button--line:hover { box-shadow: inset 0 0 0 1px var(--white); }
+  .nav__link:hover, .nav__sub a:hover, .icon-button:hover { color: #fff; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button:hover::before { transform: translateX(380%) skewX(-28deg); transition: transform .8s var(--ease); }
+}
+
+/* Белая линия у нижнего края: сколько страницы пройдено (main.js) */
+.progress { position: fixed; inset: auto 0 0; z-index: 50; height: 3px; background: #fff; transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; will-change: transform; }
+
+/* Прелоадер: две половины чёрного, между ними наклонная лампа. Логика в preloader.js */
+.preloader { display: none; }
+.is-loading .preloader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; overflow: clip; --mark: clamp(200px, 26vw, 440px); }
+.preloader__half { position: absolute; background: #050405; transform: skewX(-11deg); will-change: transform; }
+.preloader__half--left { inset: -1px calc(50% - var(--mark) * .62 - 1px) -1px -30vh; }
+.preloader__half--right { inset: -1px -30vh -1px calc(50% + var(--mark) * .62); }
+/* кромки расходящихся половин держат свет лампы */
+.preloader__half::after { content: ""; position: absolute; inset-block: 0; width: 2px; background: #fff; opacity: 0; }
+.preloader__half--left::after { right: 0; }
+.preloader__half--right::after { left: 0; }
+.preloader.is-open .preloader__half::after { opacity: .85; }
+.preloader__mark { position: relative; width: var(--mark); opacity: 0; transition: opacity .3s; }
+.is-ready .preloader__mark { opacity: 1; }
+.preloader__mark img { width: 100%; height: auto; }
+.preloader__dim { opacity: .07; }
+/* рамка света выходит за знак, чтобы лампа начинала и заканчивала рядом с ним, а не на нём */
+.preloader__lit { position: absolute; inset: -30% -12%; overflow: hidden; background: #050405; transform: translateX(-100%); will-change: transform; }
+/* у самой лампы хром вспыхивает: overlay не трогает чёрное */
+.preloader__lit::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 26%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .9)); -webkit-mask: linear-gradient(transparent, #000 22% 78%, transparent); mask: linear-gradient(transparent, #000 22% 78%, transparent); mix-blend-mode: overlay; }
+.preloader__full { display: grid; place-items: center; height: 100%; will-change: transform; }
+.preloader__full img { width: calc(100% / 1.24); }
+.preloader__line { position: absolute; left: calc(-12% - 1.5px); top: 50%; width: 3px; height: 130vh; margin-top: -65vh; background: #fff; will-change: transform; }
+.preloader__line::before { content: ""; position: absolute; inset: 0 calc(var(--mark) * -.22); background: radial-gradient(50% 50%, rgb(214 226 236 / .34), rgb(214 226 236 / .1) 45%, transparent); }
+
+/* Шапка */
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  height: 76px;
+  margin-inline: var(--gutter);
+  border-bottom: 1px solid rgb(211 214 218 / .16);
+}
+.header__logo img { width: clamp(150px, 13vw, 200px); height: auto; }
+.nav { margin-inline: auto; }
+.nav__list { display: flex; gap: clamp(16px, 2.3vw, 40px); }
+.nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: #e3e5e8;
+  background: none;
+  font: 500 .8125rem/1 var(--font-text);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nav small { color: #a7acb2; font-size: .6875rem; text-transform: none; }
+.chevron { width: 10px; height: 10px; }
+.nav__group { position: relative; }
+.nav__sub {
+  position: absolute;
+  top: 100%;
+  left: -20px;
+  width: max-content;
+  padding: 10px 20px;
+  background: var(--graphite);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .2s, visibility .2s;
+}
+.nav__link[aria-expanded="true"] + .nav__sub { visibility: visible; opacity: 1; }
+.nav__link[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.nav__sub a, .nav__sub span { display: block; padding: 9px 0; color: #e3e5e8; font-size: .9375rem; text-decoration: none; }
+.nav__sub span { color: #a7acb2; }
+.header__search { margin-right: 14px; }
+.header__cta { min-height: 44px; padding-inline: 20px; font-size: .75rem; }
+.header__menu { display: none; }
+
+/* Первый экран */
+/* Высота ровно в экран. Фото не растягивается: машина стоит у нижнего края в своём масштабе и не заходит под текст */
+.hero { position: relative; height: max(632px, 100vh); height: max(632px, 100svh); overflow: hidden; background: #050405; } /* чёрный самой фотографии */
+.hero__media {
+  position: absolute;
+  inset: auto 0 0;
+  height: max(632px, min(44vw + 92px, 100%));
+  overflow: hidden;
+  isolation: isolate;
+  background: #050405;
+}
+.hero__slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 100%;
+  opacity: 0;
+}
+.hero__slide.is-current { opacity: 1; }
+.hero__scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero__slide, .hero__scene { -webkit-mask: linear-gradient(transparent, #000 22%); mask: linear-gradient(transparent, #000 22%); }
+/* Свет лампы: осветляет только блики на кузове */
+.hero__sweep {
+  position: absolute;
+  inset: -10% auto -10% 0;
+  width: 26%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .85) 45% 55%, transparent);
+  mix-blend-mode: overlay;
+  opacity: 0;
+}
+.hero__content {
+  position: absolute;
+  left: var(--gutter);
+  top: 76px;
+  bottom: 92px;
+  display: grid;
+  align-content: center;
+  width: min(34vw, 620px);
+}
+.hero__kicker {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: #b9bec4;
+  font-size: .8125rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.hero__kicker::after { content: ""; flex: 1; height: 1px; background: rgb(211 214 218 / .28); }
+.hero__wordmark { width: 100%; height: auto; margin: 16px 0 20px; }
+.hero__texts { display: grid; }
+.hero__text { grid-area: 1 / 1; }
+.hero__title {
+  margin: 0;
+  font: 300 clamp(1.15rem, 1.72vw, 2.05rem)/1.25 var(--font-display);
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.hero__text p { max-width: 27em; margin-top: 16px; color: #dadde0; text-wrap: pretty; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+
+.pager {
+  position: absolute;
+  right: calc(var(--gutter) - 8px);
+  bottom: calc(92px + clamp(24px, 4vw, 72px));
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.pager .icon-button { border: 1px solid rgb(211 214 218 / .5); border-radius: 50%; background: rgb(10 10 11 / .5); }
+
+/* Полоса преимуществ лежит на нижнем краю кадра: сквозь неё виден мокрый пол */
+.benefits {
+  position: relative;
+  z-index: 1;
+  margin-top: -92px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  min-height: 92px;
+  padding: 0 var(--gutter);
+  background: rgb(6 6 7 / .72);
+  font-size: .8125rem;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+.benefits li { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 14px 16px; }
+.benefits li + li { border-left: 1px solid rgb(211 214 218 / .16); }
+.benefits span { max-width: 12em; }
+.benefits svg { flex: none; width: 40px; height: 40px; stroke-width: 1; color: var(--white); }
+
+@media (min-width: 1180px) and (max-width: 1560px) {
+  .hero__text p { max-width: 23em; }
+  .hero__actions { flex-wrap: nowrap; gap: 10px; }
+  .hero__actions .button { padding-inline: 16px; gap: 10px; font-size: .75rem; }
+}
+
+@media (min-width: 1180px) and (max-width: 1340px) {
+  .hero__actions { flex-direction: column; align-items: flex-start; } /* рядом вторая кнопка ложится на фару */
+}
+
+/* Планшет и телефон: сначала текст, под ним машина */
+@media (max-width: 1179px) {
+  .header { height: 68px; }
+  .header__logo { margin-right: auto; }
+  .header__search { margin-right: 0; }
+  .header__menu { display: grid; margin-right: -10px; }
+  .nav {
+    position: absolute;
+    top: 100%;
+    inset-inline: calc(var(--gutter) * -1);
+    margin: 0;
+    padding: 12px var(--gutter) 28px;
+    background: var(--graphite);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .2s, visibility .2s;
+  }
+  .nav.is-open { visibility: visible; opacity: 1; }
+  .nav__list { display: block; }
+  .nav__link { min-height: 48px; font-size: 1.0625rem; text-transform: none; }
+  .nav__sub { position: static; display: none; width: auto; padding: 0 0 8px 18px; background: none; }
+  .nav__link[aria-expanded="true"] + .nav__sub { display: block; }
+
+  .hero { display: flex; flex-direction: column; height: auto; min-height: 100vh; min-height: 100svh; padding-top: 68px; }
+  .hero__content { position: relative; z-index: 1; order: 1; display: block; inset: auto; width: auto; margin-block: auto; padding: clamp(32px, 7vw, 64px) var(--gutter) 0; }
+  .hero__kicker, .hero__wordmark { width: min(100%, 560px); }
+  .hero__title { max-width: 24em; font-size: clamp(1.1rem, 3.3vw, 1.75rem); }
+  .hero__media { position: relative; order: 2; flex: 1 0 56vw; height: auto; max-height: 75vw; margin-top: -2vw; }
+  .hero__slide { object-position: 92% 100%; }
+  .hero__slide, .hero__scene { -webkit-mask: linear-gradient(transparent, #000 45%); mask: linear-gradient(transparent, #000 45%); }
+  .benefits { margin-top: 0; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); padding-block: 16px; background: var(--graphite); }
+  .benefits li { justify-content: flex-start; padding-inline: 0 16px; }
+  .benefits li + li { border-left: 0; }
+  .pager { bottom: auto; top: calc(68px + clamp(32px, 7vw, 64px)); z-index: 2; }
+}
+@media (max-width: 600px) {
+  body { font-size: 1rem; }
+  .header__cta { display: none; }
+  .hero__kicker { font-size: .6875rem; letter-spacing: .16em; }
+  .hero__kicker::after { display: none; }
+  .hero__text p { margin-top: 12px; }
+  .hero__actions { gap: 10px; }
+  .hero__actions .button { flex: 1 1 100%; }
+  .hero__media { flex-basis: 66vw; max-height: 85vw; margin-top: 0; }
+  .hero__slide { object-position: 82% 100%; }
+  .pager { top: auto; bottom: auto; position: relative; order: 3; display: flex; justify-content: flex-end; right: 0; padding: 8px var(--gutter) 20px; }
+  .benefits { grid-template-columns: 1fr 1fr; font-size: .75rem; }
+  .benefits li { gap: 12px; padding-block: 10px; }
+  .benefits svg { width: 30px; height: 30px; }
+}
+/* Маленький телефон: всё то же, но плотнее, чтобы машина осталась на первом экране */
+@media (max-width: 600px) and (max-height: 740px) {
+  .hero__content { padding-top: 18px; }
+  .hero__wordmark { margin: 10px 0 12px; }
+  .hero__text p { margin-top: 8px; font-size: .9375rem; }
+  .hero__actions { gap: 8px; margin-top: 16px; }
+  .hero__actions .button { min-height: 44px; }
+  .hero__media { flex-basis: 48vw; }
+  .pager { padding-block: 4px 10px; }
+}
+/* Планшет лёжа: столбиком в экран не помещается, поэтому текст и машина рядом, как на компьютере */
+@media (min-width: 900px) and (max-width: 1179px) and (orientation: landscape) {
+  .hero { display: block; height: max(600px, 100vh); height: max(600px, 100svh); min-height: 0; padding-top: 0; }
+  .hero__media { position: absolute; height: max(540px, min(44vw + 92px, 100%)); max-height: none; margin: 0; }
+  .hero__slide { object-position: 100% 100%; }
+  .hero__content { position: absolute; inset: 68px auto 92px var(--gutter); display: grid; width: 38vw; margin: 0; padding: 0; }
+  .hero__title { font-size: 1.1rem; }
+  .hero__actions { flex-direction: column; align-items: flex-start; }
+  .pager { top: auto; bottom: 116px; }
+  .benefits { grid-template-columns: repeat(5, 1fr); margin-top: -92px; padding-block: 0; background: rgb(6 6 7 / .72); font-size: .6875rem; }
+  .benefits li { gap: 12px; padding: 14px 8px; }
+  .benefits svg { width: 30px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero__sweep { display: none; } }
+
+/* О компании: три машины и окно, через которое открываются услуги.
+   Без JS и без движения это обычный блок в потоке, класс is-passage ставит about.js */
+.about { position: relative; overflow: hidden; background: var(--black); text-align: center; }
+.about__stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: clamp(24px, 3vw, 48px); padding: clamp(64px, 8vw, 128px) var(--gutter); }
+.about__title, .about__phrase {
+  position: relative;
+  max-width: 17em;
+  margin: 0;
+  font: 300 clamp(1.45rem, 3.7vw, 4.4rem)/1.14 var(--font-display);
+  letter-spacing: -.03em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.about__phrase { max-width: 24em; font-size: clamp(1.3rem, 3.2vw, 3.8rem); }
+.about__phrase > span { display: block; }
+.about__lead { max-width: 27em; color: #dadde0; text-wrap: balance; }
+.about__lead span { display: block; }
+/* --u: сотая доля сцены, машины масштабируются вместе */
+.about__cars { --u: min(1vw, 1.75vh); position: relative; width: calc(100 * var(--u)); height: calc(24 * var(--u)); }
+.about__car { position: absolute; }
+.about__car img { width: 100%; height: auto; }
+/* салон один на весь наезд: стоит за вырезанным стеклом и дальнего, и ближнего кадра */
+.about__window { position: absolute; inset: 0; clip-path: polygon(28.30% 11.68%, 41.63% 10.89%, 50.00% 10.69%, 58.37% 10.89%, 71.70% 11.68%, 72.88% 12.57%, 73.79% 14.55%, 78.70% 31.35%, 78.70% 33.13%, 77.91% 34.02%, 50.00% 34.22%, 22.02% 34.02%, 21.24% 33.13%, 21.24% 31.35%, 26.21% 14.55%, 27.12% 12.57%); }
+.about__car .about__window img { position: absolute; left: 20.42%; top: 9.26%; width: 59.03%; max-width: none; }
+.about__window + img { position: relative; }
+.about__car--left { left: calc(-4.3 * var(--u)); top: calc(-3.6 * var(--u)); width: calc(41.2 * var(--u)); }
+.about__car--right { left: calc(63.9 * var(--u)); top: calc(-1.4 * var(--u)); width: calc(40.2 * var(--u)); }
+.about__car--center { left: calc(30.6 * var(--u)); top: 0; width: calc(39 * var(--u)); }
+.about__dolly { display: none; }
+.about__curtains { display: none; }
+.about:focus, .services:focus { outline: none; } /* фокус ставит скрипт после перехода по якорю */
+
+.is-passage { display: grid; overflow: clip; }
+.is-passage > * { grid-area: 1 / 1; min-width: 0; }
+.is-passage .services { min-height: 100vh; min-height: 100lvh; }
+.is-passage .about { z-index: 2; align-self: start; height: 100vh; height: 100lvh; background: none; pointer-events: none; }
+.is-passage .about__stage { position: absolute; inset: 0 0 auto; display: block; height: 100vh; height: 100svh; padding: 0; }
+.is-passage .about__title { position: absolute; inset: 15% var(--gutter) auto; margin-inline: auto; }
+.is-passage .about__cars { position: absolute; left: 50%; bottom: 19%; margin-left: calc(-50 * var(--u)); }
+.is-passage .about__lead { position: absolute; inset: auto var(--gutter) 7%; margin-inline: auto; overflow: hidden; }
+.is-passage .about__phrase { position: absolute; inset: 0 var(--gutter); height: max-content; margin: auto; }
+.is-passage .about__car, .is-passage .about__window img, .about__dolly img { transform-origin: 0 0; }
+.is-passage .about__window img { left: 0; top: 0; width: 100%; }
+.is-passage .about__dolly { position: absolute; inset: 0; display: block; }
+.about__dolly img { position: absolute; left: 0; top: 0; max-width: none; }
+.about__shade { position: absolute; inset: -1px -1px -20vh; background: var(--black); opacity: 0; }
+.about__word { position: relative; display: inline-block; }
+/* размытая копия слова рисуется один раз, в движении меняется только её прозрачность */
+.about__haze { position: absolute; inset: 0; opacity: 0; filter: blur(.11em); white-space: nowrap; }
+/* шторки: вместе закрывают кадр, расходясь, открывают окно со скосом бетонных пилонов */
+.is-passage .about__curtains { position: absolute; inset: 0; display: block; }
+.about__curtains span { position: absolute; background: var(--black); }
+.about__curtains span:nth-child(1) { inset: -1px 0 calc(50% - 1px); }
+.about__curtains span:nth-child(2) { inset: calc(50% - 1px) 0 -1px; }
+.about__curtains span:nth-child(3) { inset: -1px calc(50% - 1px) -1px -30vh; }
+.about__curtains span:nth-child(4) { inset: -1px -30vh -1px calc(50% - 1px); }
+
+@media (max-width: 700px), (max-width: 1023px) and (orientation: portrait) {
+  .about__cars { --u: min(2.7vw, 1.45vh); height: calc(33 * var(--u)); }
+  .about__car--left { left: calc(27.3 * var(--u)); top: 0; width: calc(26 * var(--u)); }
+  .about__car--right { left: calc(47.6 * var(--u)); top: calc(.7 * var(--u)); width: calc(25.4 * var(--u)); }
+  .about__car--center { top: calc(9 * var(--u)); }
+  .is-passage .about__cars { bottom: 22%; }
+}
+
+/* Услуги: фото во всю высоту, следующие услуги стоят за ним наклонными створками.
+   Без JS это горизонтальная лента карточек; сцену включает класс is-carousel (services.js) */
+.services { position: relative; isolation: isolate; overflow: hidden; overflow: clip; background: linear-gradient(#101113 50%, var(--black)); }
+.services > a { margin: 0 var(--gutter) 32px; color: inherit; text-decoration: none; }
+.services__name { margin: 0; padding: 40px var(--gutter) 24px; font: 500 clamp(1.0625rem, 1.25vw, 1.4rem)/1.3 var(--font-text); }
+.services__track { display: flex; gap: 16px; overflow-x: auto; padding: 0 var(--gutter) 40px; }
+.service { flex: none; width: min(74vw, 360px); }
+.service__media { position: relative; height: 100%; overflow: hidden; }
+.service__media img { width: 100%; height: 100%; object-fit: cover; }
+.service__shade { position: absolute; inset: 0; background: var(--black); opacity: 0; }
+.service__led { display: none; }
+.service__title { margin: 0; font: 300 1.4rem/1.08 var(--font-display); letter-spacing: -.02em; text-transform: uppercase; }
+.service__title button { display: block; width: 100%; padding: 0; border: 0; color: inherit; background: none; font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; }
+.service__title span { display: block; }
+.service__title small { color: #a9aeb4; font: 500 .8125rem/1 var(--font-text); letter-spacing: 0; text-transform: none; }
+.service__copy { padding-top: 20px; }
+.service__text { max-width: 25em; margin: 14px 0 22px; color: #c3c7cc; text-wrap: pretty; }
+
+.is-carousel .services__track, .is-carousel .service { display: contents; }
+/* слева один список, строки уходят под наклонный край фото */
+.services.is-carousel {
+  --row: clamp(48px, 7.1vh, 78px);
+  display: grid;
+  grid-template-columns: 50vw 1fr;
+  grid-template-rows: 1fr repeat(7, auto) 1fr;
+  height: 100vh;
+  height: 100svh;
+  min-height: 640px;
+}
+.is-carousel .services__name { grid-area: 2 / 1; padding: 0 0 clamp(16px, 2.6vh, 28px) var(--gutter); }
+.is-carousel .service__panel { grid-area: 1 / 1 / -1 / -1; position: relative; width: var(--w); height: 100%; min-height: 0; cursor: pointer; }
+/* левая кромка наклонена как пилоны в кадре; --slant считает services.js по высоте */
+.is-carousel .service__media { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); background: var(--black); }
+.is-carousel .service__led { position: absolute; top: 0; bottom: 0; left: calc(var(--slant) / 2 - 1px); display: block; width: 2px; background: rgb(211 214 218 / .28); transform: skewX(-11deg); pointer-events: none; }
+.service__led span { position: absolute; inset: 0 -1px; background: #fff; box-shadow: 0 0 10px rgb(255 255 255 / .8), 0 0 38px 4px rgb(225 235 255 / .4); transform: scaleY(0); transform-origin: bottom; }
+
+.is-carousel .service__copy { grid-column: 1; padding: 0 0 0 var(--gutter); border-top: 1px solid rgb(211 214 218 / .15); }
+.is-carousel .service:nth-child(1) .service__copy { grid-row: 3; }
+.is-carousel .service:nth-child(2) .service__copy { grid-row: 4; }
+.is-carousel .service:nth-child(3) .service__copy { grid-row: 5; }
+.is-carousel .service:nth-child(4) .service__copy { grid-row: 6; }
+.is-carousel .service:nth-child(5) .service__copy { grid-row: 7; }
+.is-carousel .service__title { color: #a9aeb4; font-size: clamp(.9375rem, 1.2vw, 1.4rem); }
+.is-carousel .service__title button { display: flex; align-items: center; gap: 14px; min-height: var(--row); cursor: pointer; touch-action: manipulation; transition: color .3s; }
+.is-carousel .service__title button:focus-visible { outline-offset: -4px; }
+.is-carousel .service__body { display: none; }
+/* раскрытая строка: высота одинаковая у всех услуг, список не прыгает */
+.is-carousel .is-current { min-height: var(--open, 0); padding-block: clamp(18px, 3vh, 32px) clamp(20px, 3.4vh, 38px); }
+.is-carousel .is-current .service__title { color: var(--white); font-size: clamp(1.8rem, min(3.3vw, 6.2vh), 4.2rem); letter-spacing: -.03em; }
+.is-carousel .is-current button { min-height: 0; cursor: default; }
+.is-carousel .is-current .service__title button { overflow-x: visible; overflow-y: clip; padding-top: .12em; }
+.is-carousel .is-current .service__body { display: block; }
+.is-carousel .is-current .service__text { max-width: min(21em, 28vw); margin: clamp(12px, 1.8vh, 18px) 0 clamp(16px, 2.6vh, 28px); }
+.services.is-carousel > .services__all { grid-area: 8 / 1; min-height: var(--row); margin: 0; padding-left: var(--gutter); border-top: 1px solid rgb(211 214 218 / .15); }
+/* низ створок уходит в ту же темноту, из которой ниже проступает студия; слева список, его не затемняем */
+.services.is-carousel::after {
+  content: ""; position: absolute; inset: auto 0 0; z-index: 30; height: 36%; pointer-events: none;
+  background: linear-gradient(transparent, rgb(10 10 11 / .18) 25%, rgb(10 10 11 / .55) 52%, rgb(10 10 11 / .88) 78%, var(--black) 97%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 16vw, #000 30vw); mask-image: linear-gradient(90deg, transparent 16vw, #000 30vw);
+}
+.services__arrows { display: none; }
+@media (hover: hover) { .service__title button:hover { color: var(--white); } }
+
+/* Телефон: фото сверху, под ним текущая услуга и стрелки */
+@media (max-width: 900px) {
+  .services.is-carousel { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto min(max(54vh, 300px), 118vw) 1fr auto; height: auto; min-height: 0; }
+  .is-carousel .services__name { grid-area: 1 / 1 / 2 / -1; padding: 24px var(--gutter) 18px; }
+  .is-carousel .service__panel { grid-area: 2 / 1 / 3 / -1; }
+  .is-carousel .service:nth-child(n) .service__copy { display: none; grid-area: 3 / 1 / 4 / -1; padding: 22px var(--gutter) 0; border: 0; }
+  .is-carousel .service:nth-child(n) .service__copy.is-current { display: block; }
+  .is-carousel .is-current .service__title { font-size: clamp(1.45rem, 6.6vw, 3rem); }
+  .is-carousel .is-current .service__text { max-width: 28em; margin: 12px 0 18px; }
+  .services.is-carousel > .services__all { grid-area: 4 / 1; padding: 16px 0 28px var(--gutter); border: 0; }
+  .services.is-carousel::after { display: none; }
+  .services__arrows { display: flex; grid-area: 4 / 2; gap: 10px; padding: 16px var(--gutter) 28px 0; }
+  .services__arrows[hidden] { display: none; }
+  .services__arrows .icon-button { border: 1px solid rgb(211 214 218 / .4); border-radius: 50%; }
+}
+
+/* Общие детали заголовков и ссылок */
+.services__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: .8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.services__all .arrow { width: 18px; height: 12px; }
+.services__all:focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .services__all .arrow { transition: transform .9s var(--ease); }
+  .services__all:hover .arrow { transform: translateX(5px); }
+}
+
+/* Проекты: машина до и после, между ними наклонная лампа. Заголовок лежит на полу студии во всю ширину */
+.work { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; overflow: hidden; overflow: clip; background: var(--black); }
+.work__photo { position: absolute; inset: 0 0 6.5vw; overflow: hidden; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.work__img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 100%; }
+/* студия проступает из темноты под услугами, пол уходит в темноту под заголовком */
+.work__photo::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; height: 34%; background: linear-gradient(var(--black) 2%, rgb(10 10 11 / .86) 24%, rgb(10 10 11 / .5) 52%, rgb(10 10 11 / .16) 78%, transparent); pointer-events: none; }
+.work__photo::after { content: ""; position: absolute; inset: auto 0 0; height: 26%; background: linear-gradient(transparent, var(--black)); pointer-events: none; }
+.work__cut, .work__lamp, .work__grip { display: none; }
+.is-live .work__cut { position: absolute; inset: 0 0 0 -30vh; display: block; overflow: hidden; transform-origin: 100% 50%; will-change: transform; }
+.work__fill { position: absolute; inset: 0; transform-origin: 100% 50%; will-change: transform; }
+.work__fill .work__img { position: absolute; left: 30vh; width: calc(100% - 30vh); max-width: none; }
+.is-live .work__lamp { position: absolute; left: -1.5px; top: 0; display: block; width: 3px; height: 100%; background: #fff; pointer-events: none; will-change: transform; }
+.work__lamp::before { content: ""; position: absolute; inset: 0 -7rem; background: linear-gradient(90deg, transparent, rgb(214 226 236 / .05) 25%, rgb(214 226 236 / .2) 50%, rgb(214 226 236 / .05) 75%, transparent); }
+.is-live .work__grip {
+  position: absolute; left: 0; bottom: calc(5.2vw + 66px); z-index: 2; /* всегда над заголовком */
+  display: grid; grid-auto-flow: column; align-items: center; gap: 14px;
+  min-height: 48px; padding: 0 20px;
+  background: #f5f6f7; color: #0a0a0b;
+  font: 600 .875rem/1 var(--font-text);
+  cursor: grab; touch-action: pan-y; will-change: transform;
+}
+.work__grip svg { width: 28px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.work__grip:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
+.is-dragging .work__photo, .is-dragging .work__grip { cursor: grabbing; }
+.work__text { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 clamp(24px, 4vw, 72px); padding: 0 var(--gutter) clamp(24px, 2.6vw, 48px); pointer-events: none; }
+.work__text a { color: inherit; text-decoration: none; pointer-events: auto; }
+.work__title { grid-column: 1 / -1; margin: 0 0 clamp(14px, 1.6vw, 28px) -.04em; font: 300 7.5vw/1 var(--font-display); letter-spacing: -.045em; text-transform: uppercase; white-space: nowrap; }
+.work__lead { margin: 0; color: #dadde0; }
+
+@media (max-width: 1023px), (orientation: portrait) {
+  .work { min-height: 0; }
+  .work__photo { position: relative; inset: auto; height: min(92vw, 62vh); }
+  .work__img { object-position: 78% 100%; }
+  .is-live .work__grip { bottom: 36px; }
+  .work__text { grid-template-columns: 1fr; gap: 14px; margin-top: -8px; padding-bottom: clamp(40px, 8vw, 72px); }
+  .work__title { margin-bottom: 4px; font-size: 11.4vw; line-height: 1.04; }
+  .work__title span { display: block; }
+}
+/* низкий экран: крыша машины остаётся в кадре */
+@media (min-aspect-ratio: 2/1) { .work__img { object-position: 60% 76%; } }
+@media (max-width: 1023px) and (orientation: landscape) {
+  .work__photo { height: min(52vw, 92vh); }
+  .is-live .work__grip { bottom: 20px; }
+  .work__title { font-size: 7.5vw; }
+  .work__title span { display: inline; }
+}
+
+/* Журнал: замёрзшее стекло, иней рисует journal.js. Сверху и снизу кадр уходит в общий чёрный */
+.journal { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; overflow: hidden; overflow: clip; background: var(--black); }
+.journal__glass { position: absolute; inset: 0; }
+.journal__glass canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.is-iced .journal__glass canvas { opacity: 1; }
+.journal__img { position: absolute; right: -7vw; top: 53%; width: max(112vw, 150vh); max-width: none; height: auto; transform: translateY(-50%); }
+.journal__glass::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(var(--black) 1%, rgb(10 10 11 / .8) 8%, rgb(10 10 11 / .35) 18%, transparent 30%),
+    linear-gradient(0deg, var(--black) 1%, rgb(10 10 11 / .8) 8%, rgb(10 10 11 / .35) 18%, transparent 30%);
+}
+.journal__text { position: relative; width: min(47vw, 800px); padding: 96px 0 96px var(--gutter); }
+.journal__name { margin: 0 0 clamp(20px, 3.4vh, 36px); font: 500 clamp(1.0625rem, 1.25vw, 1.4rem)/1.3 var(--font-text); }
+.journal__title, .club__title { margin: 0; font: 300 clamp(1.8rem, min(3.6vw, 6.8vh), 4.6rem)/1.12 var(--font-display); letter-spacing: -.035em; text-wrap: balance; }
+.journal__lead, .club__lead { max-width: min(27em, 31vw); margin: clamp(16px, 2.6vh, 28px) 0 clamp(24px, 4vh, 40px); color: #dadde0; line-height: 1.55; }
+
+/* Клуб: разные машины в темноте, видны только фары */
+.club { position: relative; display: grid; grid-template-columns: 60fr 40fr; align-items: center; gap: clamp(32px, 4vw, 72px); padding: clamp(72px, 11vh, 140px) var(--gutter) clamp(72px, 11vh, 140px) 0; overflow: hidden; overflow: clip; background: var(--black); }
+.club__title { font-size: clamp(1.5rem, min(2.5vw, 4.8vh), 3.2rem); line-height: 1.18; }
+.club__lights { order: -1; display: grid; gap: clamp(8px, 1.1vw, 18px); }
+/* край полосы растворяется, чтобы не было видно прямоугольника кадра */
+.club__lights span { display: block; overflow: hidden; mix-blend-mode: lighten; -webkit-mask-image: linear-gradient(270deg, transparent, #000 9%); mask-image: linear-gradient(270deg, transparent, #000 9%); }
+.club__lights img { display: block; width: 100%; height: auto; }
+
+/* Куда идём: из монограммы выходит линия света, бежит по полу и одним росчерком рисует будущую машину.
+   Машина нарисована с нуля. Ширина сцены --w, камера едет за линией (way.js); без JS виден последний кадр */
+.way { --w: 104vw; position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; overflow: clip; background: var(--black); }
+.way__stage { position: absolute; inset: 0; }
+.way__road { position: absolute; left: 0; top: 59%; width: var(--w); aspect-ratio: 3000 / 740; margin-top: calc(var(--w) * -.18); transform: translateX(calc(100vw - var(--w))); will-change: transform; } /* пол на 540/740 высоты кадра */
+.way__road > img, .way__cut { position: absolute; }
+.way__car { left: 36.667%; top: 0; width: 63.333%; height: 100%; }
+.way__mark { left: 7.7%; bottom: calc(27% + 2px); width: 9%; height: auto; }
+.way__cut { inset: 0; overflow: hidden; will-change: transform; }
+.way__line { width: 100%; height: 100%; will-change: transform; }
+.way__spark { position: absolute; left: 0; top: 0; display: none; width: 0; height: 0; will-change: transform; }
+.way__spark::before { content: ""; position: absolute; inset: calc(var(--w) * -.035); background: radial-gradient(closest-side, #fff 4%, rgb(225 238 255 / .55) 10%, rgb(200 220 245 / .14) 38%, transparent); }
+.is-drawn .way__spark { display: block; }
+.way__text { position: absolute; inset: auto var(--gutter) clamp(40px, 9vh, 96px); display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+.way__title { max-width: 19em; margin: 0; font: 300 clamp(1.35rem, min(2.5vw, 4.6vh), 3.2rem)/1.22 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
+.way a { flex: none; color: inherit; text-decoration: none; }
+
+@media (orientation: portrait) {
+  .way { --w: 184vw; min-height: 0; height: max(560px, 88svh); }
+  .way__road { top: 52%; transform: translateX(calc(50vw - var(--w) * .667)); }
+  .way__text { flex-direction: column; align-items: flex-start; gap: 18px; bottom: clamp(56px, 9vh, 110px); }
+  .way__title { font-size: clamp(1.35rem, 5.2vw, 2.6rem); }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .way { min-height: 0; }
+  .way__road { top: 56%; }
+  .way__text { bottom: 28px; }
+}
+
+@media (max-width: 1023px), (orientation: portrait) {
+  .journal { align-items: flex-end; min-height: max(640px, 100svh); }
+  .journal__img { right: -15vw; top: 29%; width: 168vw; }
+  .journal__glass::after { background: linear-gradient(var(--black) 1%, rgb(10 10 11 / .7) 6%, transparent 18%), linear-gradient(0deg, var(--black) 34%, rgb(10 10 11 / .86) 46%, rgb(10 10 11 / .4) 56%, transparent 66%); }
+  .journal__text { width: auto; max-width: 720px; padding: 52svh var(--gutter) clamp(56px, 9vw, 96px); }
+  .journal__title { font-size: clamp(1.6rem, 6.4vw, 3.4rem); }
+  .club { grid-template-columns: 1fr; padding: 40px 0 clamp(56px, 9vw, 96px); }
+  .club__text { padding: 0 var(--gutter); }
+  .club__title { font-size: clamp(1.35rem, 5.2vw, 2.6rem); }
+  .journal__lead, .club__lead { max-width: 27em; }
+  }
+/* телефон лёжа: снова текст слева, машина справа */
+@media (max-width: 1023px) and (orientation: landscape) {
+  .journal { align-items: center; min-height: max(390px, 100svh); }
+  .journal__img { right: -7vw; top: 53%; width: 112vw; }
+  .journal__glass::after { background: linear-gradient(var(--black), transparent 22%), linear-gradient(0deg, var(--black), transparent 22%); }
+  .journal__text { width: 44vw; padding: 72px 0 40px var(--gutter); }
+  .journal__title { font-size: 3.3vw; }
+  .journal__lead, .club__lead { max-width: 34vw; font-size: .9375rem; }
+  .club { grid-template-columns: 56fr 44fr; padding: 48px var(--gutter) 48px 0; }
+  .club__text { padding: 0; }
+  .club__title { font-size: 2.7vw; }
+}
+
+
+/* Финал и контакты: страница открывается фарами, заканчивается задними фонарями.
+   Размытый кадр проясняется, у кнопки загораются стоп-сигналы */
+.finale { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: hidden; overflow: clip; isolation: isolate; background: var(--black); text-align: center; }
+.finale__photo { position: absolute; inset: 0; z-index: -1; }
+.finale__car { --w: min(112vw, 175vh); --row: 96px; position: absolute; left: calc(50% - var(--w) * .668); bottom: calc(var(--w) * -.0787 + var(--row)); /* колёса стоят над нижней строкой */ width: var(--w); aspect-ratio: 1800 / 828; transform-origin: 67% 60%; }
+.finale__car img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 34%, #000 90%, transparent 99%); mask-image: linear-gradient(90deg, transparent 12%, #000 34%, #000 90%, transparent 99%); }
+.finale__car .finale__glow { mix-blend-mode: screen; opacity: 0; }
+.finale__car .finale__blur { opacity: 0; }
+.finale__photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--black) 24%, rgb(10 10 11 / .72) 44%, transparent 62%), linear-gradient(0deg, var(--black) 3%, rgb(10 10 11 / .72) 11%, transparent 30%); }
+.finale__call { padding: clamp(96px, 17vh, 190px) var(--gutter) 0; }
+.finale__lead { margin: 0 0 clamp(14px, 2.4vh, 26px); color: #dadde0; font-size: clamp(1.0625rem, 1.25vw, 1.4rem); }
+.finale__title { margin: 0 auto; font: 300 clamp(2.1rem, min(5.6vw, 10vh), 7rem)/1.2 var(--font-display); letter-spacing: -.04em; text-wrap: balance; }
+.finale__button, .finale__button:hover { margin-top: clamp(20px, 3.4vh, 38px); overflow: visible; box-shadow: inset 0 0 0 1px rgb(211 214 218 / .28); }
+.finale__button::before { content: none; }
+/* по рамке бежит свет: крутится круг, видна только кромка */
+.button .finale__ring { position: absolute; inset: 0; overflow: hidden; padding: 1.5px; -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.finale__ring::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; margin: -75% 0 0 -75%; background: conic-gradient(transparent 0 8%, #fff 21%, transparent 22% 58%, #fff 71%, transparent 72%); opacity: 0; }
+.finale__end { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px 32px; margin-top: auto; padding: 24px var(--gutter) clamp(20px, 2.6vw, 36px); font-size: .875rem; }
+.finale a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
+.finale a:not(.button):focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
+.finale__links { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 2vw, 32px); margin: 0; padding: 0; list-style: none; }
+.finale__legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 clamp(16px, 2vw, 32px); margin: 0; color: #b9bec4; }
+@media (hover: hover) { .finale a:not(.button) { text-underline-offset: 6px; } .finale a:not(.button):hover { color: var(--white); text-decoration: underline; } }
+@media (prefers-reduced-motion: no-preference) {
+  .finale__car .finale__glow { transition: opacity .35s var(--ease); }
+  .is-lit .finale__glow { animation: brake 1.5s .3s var(--ease); }
+  .is-lit .finale__ring::before { animation: ring 2.4s linear 2, ring-fade 4.8s linear; }
+  .finale__button:is(:hover, :focus-visible) .finale__ring::before { opacity: 1; animation: ring 2.4s linear infinite; }
+}
+.finale:has(.finale__button:is(:hover, :focus-visible)) .finale__glow { opacity: 1; }
+@keyframes brake { 25%, 60% { opacity: 1; } }
+@keyframes ring { to { transform: rotate(1turn); } }
+@keyframes ring-fade { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } }
+
+@media (max-width: 1199px) {
+  .finale__car { --row: 176px; }
+  .finale__end { grid-template-columns: 1fr; justify-items: center; gap: 4px; }
+  .finale__links, .finale__legal { justify-content: center; }
+  .finale__top { order: 3; }
+}
+@media (orientation: portrait) {
+  .finale__car { --w: min(178vw, 108vh); bottom: max(190px, 20svh); }
+  .finale__photo::after { background: linear-gradient(var(--black) 20%, rgb(10 10 11 / .6) 38%, transparent 52%), linear-gradient(0deg, var(--black) max(190px, 20svh), transparent calc(max(190px, 20svh) + 14vw)); }
+  .finale__title { font-size: clamp(2rem, 9.6vw, 5rem); }
+  .finale__call { padding-top: clamp(80px, 13svh, 160px); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .finale { min-height: 570px; }
+  .finale__call { padding-top: 72px; }
+}

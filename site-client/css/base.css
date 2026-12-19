@@ -1,0 +1,15 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; background: var(--black); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  color: var(--white);
+  background: var(--black);
+  font: 500 1.0625rem/1.55 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+h1, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+img, canvas { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

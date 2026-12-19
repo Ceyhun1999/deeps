@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DEEPS — молодое автомобильное ателье</title>
+  <meta name="description" content="Мойка, полировка кузова, уход за салоном и комплексный детейлинг. Ежедневно с 08:00 до 00:00.">
+  <meta name="theme-color" content="#0a0a0b">
+  <script>
+    // Прелоадер: раз за визит и при обновлении; не показываем по прямой ссылке на блок и при «Меньше движения»
+    (() => {
+      let seen = false;
+      try { seen = sessionStorage.getItem('deeps-seen'); sessionStorage.setItem('deeps-seen', '1'); } catch {}
+      const again = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+      if ((!seen || again) && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('is-loading');
+        setTimeout(() => { if (!window.deepsOpen) document.documentElement.classList.remove('is-loading'); }, 6000); // скрипт не загрузился
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preload" as="image" href="assets/slide-atelier.webp" fetchpriority="high">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Unbounded:wght@300&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="preloader" aria-hidden="true">
+    <span class="preloader__half preloader__half--left"></span>
+    <span class="preloader__half preloader__half--right"></span>
+    <div class="preloader__mark">
+      <img class="preloader__dim" src="assets/deeps-d.webp" width="720" height="320" alt="">
+      <div class="preloader__lit"><div class="preloader__full"><img src="assets/deeps-d.webp" width="720" height="320" alt=""></div></div>
+      <span class="preloader__line"></span>
+    </div>
+  </div>
+  <script src="js/preloader.js"></script>
+
+  <header class="header">
+    <a class="header__logo" href="./"><img src="assets/deeps-wordmark.webp" width="1400" height="187" alt="DEEPS" translate="no"></a>
+
+    <nav class="nav" id="nav" aria-label="Основное меню">
+      <ul class="nav__list">
+        <li class="nav__group">
+          <button class="nav__link" type="button" aria-expanded="false" aria-controls="nav-services">Услуги
+            <svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>
+          </button>
+          <ul class="nav__sub" id="nav-services">
+            <li><a href="#wash">Мойка</a></li>
+            <li><a href="#polish">Полировка кузова</a></li>
+            <li><a href="#interior">Уход за салоном</a></li>
+            <li><a href="#complex">Комплексный детейлинг</a></li>
+            <li><span>Стайлинг <small>Скоро</small></span></li>
+          </ul>
+        </li>
+        <li><a class="nav__link" href="#projects">Проекты</a></li>
+        <li><a class="nav__link" href="#about">О нас</a></li>
+        <li><a class="nav__link" href="#journal">Журнал</a></li>
+        <li><a class="nav__link" href="#club">Клуб</a></li>
+        <li><a class="nav__link" href="#store">Магазин <small>Скоро</small></a></li>
+        <li><a class="nav__link" href="#contacts">Контакты</a></li>
+      </ul>
+    </nav>
+
+    <a class="icon-button header__search" href="#search" aria-label="Поиск">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
+    </a>
+    <a class="button button--line header__cta" href="#contacts"><span>Записаться на сервис</span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></a>
+    <button class="icon-button header__menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Меню">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="DEEPS, автомобильное ателье">
+      <div class="hero__media" aria-hidden="true">
+        <img class="hero__slide is-current" src="assets/slide-atelier.webp" width="1800" height="828" alt="" fetchpriority="high">
+        <img class="hero__slide" src="assets/slide-wash.webp" width="1800" height="828" alt="" loading="lazy">
+        <img class="hero__slide" src="assets/slide-polish.webp" width="1800" height="828" alt="" loading="lazy">
+        <img class="hero__slide" src="assets/slide-projects.webp" width="1800" height="828" alt="" loading="lazy">
+        <div class="hero__sweep"></div>
+      </div>
+
+      <div class="hero__content">
+        <p class="hero__kicker">Автомобильное ателье</p>
+        <img class="hero__wordmark" src="assets/deeps-wordmark.webp" width="1400" height="187" alt="DEEPS" translate="no">
+        <div class="hero__texts" aria-live="polite">
+          <div class="hero__text">
+            <h1 class="hero__title">Качество, которое видно без&nbsp;лишних слов.</h1>
+            <p>Молодая команда, большие амбиции. Профессиональный уход за автомобилями и&nbsp;стремление создавать больше.</p>
+          </div>
+          <div class="hero__text" hidden>
+            <h2 class="hero__title">Чистый автомобиль — основа ухода и&nbsp;стиля.</h2>
+            <p>Комплексный подход к мойке: бережная очистка и&nbsp;внимание к деталям.</p>
+          </div>
+          <div class="hero__text" hidden>
+            <h2 class="hero__title">Полировка возвращает кузову блеск.</h2>
+            <p>Начинаем с осмотра лакокрасочного покрытия: результат зависит от&nbsp;состояния автомобиля.</p>
+          </div>
+          <div class="hero__text" hidden>
+            <h2 class="hero__title">Ваш автомобиль — наш следующий проект.</h2>
+            <p>Расскажите, каким вы хотите видеть свой автомобиль. Вместе подберём решение.</p>
+          </div>
+        </div>
+        <div class="hero__actions">
+          <a class="button" href="#services"><span>Выбрать услугу</span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></a>
+          <a class="button button--line" href="#projects"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M10 8l6 4-6 4z"/></svg><span>Смотреть проекты</span></a>
+        </div>
+      </div>
+
+      <div class="pager" role="group" aria-label="Слайды" hidden>
+        <button class="icon-button" type="button" data-step="-1" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l5-5 5 5"/></svg></button>
+        <button class="icon-button" type="button" data-step="1" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+      </div>
+    </section>
+
+    <ul class="benefits" aria-label="Преимущества">
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5h14l6 8-13 15L3 13zM3 13h26M9 5l3 8 4 15 4-15 3-8M12 13l4-8 4 8"/></svg><span>Премиальное качество</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6h22v16H15l-6 5v-5H5zM11 14h.01M16 14h.01M21 14h.01"/></svg><span>Удобная связь</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M16 9v7l4 3"/></svg><span>С 08:00 до 00:00 без&nbsp;выходных</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l3.7 7.9 8.6 1.1-6.3 6 1.6 8.6L16 23.4 8.4 27.6 10 19l-6.300-6 8.600-1.100z"/></svg><span>Индивидуальный подход</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24v-8l3-2 3-7h12l3 7 3 2v8h-4v2h-3v-2H11v2H8v-2zM7 14h18M8 19h3M21 19h3"/></svg><span>Комплексные решения</span></li>
+    </ul>
+
+    <section class="block care" id="services" aria-labelledby="services-title">
+      <div class="block__photo care__photo" aria-hidden="true"><img src="assets/care-hood.webp" width="1800" height="828" alt="" loading="lazy"></div>
+      <div class="block__head">
+        <p class="label">Наши услуги</p>
+        <h2 class="big" id="services-title">Профессиональный уход за&nbsp;автомобилем</h2>
+        <p class="lead">Внимание к&nbsp;деталям и&nbsp;индивидуальный подход к&nbsp;каждому автомобилю.</p>
+      </div>
+      <ul class="offers">
+        <li class="offer" id="wash">
+          <div class="slant" aria-hidden="true"><img src="assets/care-wash.webp" width="1122" height="800" alt="" loading="lazy"></div>
+          <div class="offer__text">
+            <h3 class="offer__title">Мойка</h3>
+            <p>Комплексная и&nbsp;деликатная мойка кузова.</p>
+            <ul class="ticks"><li>Уход за&nbsp;кузовом</li><li>Очистка дисков и&nbsp;арок</li></ul>
+            <a class="button button--line" href="#request" data-service="Мойка"><span>Оставить заявку<span class="visually-hidden">: Мойка</span></span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></a>
+          </div>
+        </li>
+        <li class="offer" id="polish">
+          <div class="slant" aria-hidden="true"><img src="assets/care-polish.webp" width="1122" height="800" alt="" loading="lazy"></div>
+          <div class="offer__text">
+            <h3 class="offer__title">Полировка кузова</h3>
+            <p>Восстановление блеска. Начинаем с&nbsp;осмотра: результат зависит от&nbsp;состояния покрытия.</p>
+            <ul class="ticks"><li>Осмотр покрытия</li><li>Глубокий блеск</li></ul>
+            <a class="button button--line" href="#request" data-service="Полировка кузова"><span>Оставить заявку<span class="visually-hidden">: Полировка кузова</span></span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></a>
+          </div>
+        </li>
+        <li class="offer" id="interior">
+          <div class="slant" aria-hidden="true"><img src="assets/care-interior.webp" width="1122" height="800" alt="" loading="lazy"></div>
+          <div class="offer__text">
+            <h3 class="offer__title">Уход за&nbsp;салоном</h3>
+            <p>Забота о&nbsp;чистоте и&nbsp;комфорте внутри автомобиля.</p>
+            <ul class="ticks"><li>Химчистка</li><li>Уход за&nbsp;кожей и&nbsp;пластиком</li></ul>
+            <a class="button button--line" href="#request" data-service="Уход за салоном"><span>Оставить заявку<span class="visually-hidden">: Уход за салоном</span></span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></a>
+          </div>
+        </li>
+        <li class="offer" id="complex">
+          <div class="slant" aria-hidden="true"><img src="assets/care-complex.webp" width="1122" height="800" alt="" loading="lazy"></div>
+          <div class="offer__text">
+            <h3 class="offer__title">Комплексный детейлинг</h3>
+            <p>Полный уход за&nbsp;автомобилем в&nbsp;одном решении.</p>
+            <ul class="ticks"><li>Единый план работ</li><li>Объём под состояние автомобиля</li></ul>
+            <a class="button button--line" href="#request" data-service="Комплексный детейлинг"><span>Оставить заявку<span class="visually-hidden">: Комплексный детейлинг</span></span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></a>
+          </div>
+        </li>
+        <li class="offer offer--wide">
+          <div class="slant" aria-hidden="true"><img src="assets/care-styling.webp" width="1122" height="800" alt="" loading="lazy"></div>
+          <div class="offer__text">
+            <h3 class="offer__title">Стайлинг <span class="soon">Скоро</span></h3>
+            <p>Индивидуальные решения для тех, кто хочет большего.</p>
+          </div>
+        </li>
+      </ul>
+      <p class="care__price">Стоимость&nbsp;— по&nbsp;запросу, после осмотра автомобиля и&nbsp;согласования работ.</p>
+    </section>
+
+    <section class="block works" id="projects" aria-labelledby="projects-title">
+      <div class="works__head">
+        <div>
+          <p class="label">Портфолио</p>
+          <h2 class="big" id="projects-title">Проекты <img class="mark" src="assets/deeps-wordmark.webp" width="1400" height="187" alt="DEEPS" loading="lazy" translate="no"></h2>
+        </div>
+        <p class="lead">Автомобили разных классов и&nbsp;индивидуальный подход к&nbsp;каждой задаче.</p>
+      </div>
+      <ul class="cars">
+        <li class="car car--wagon"><img src="assets/car-wagon.webp" width="1206" height="760" alt="" loading="lazy"><span>Универсалы</span></li>
+        <li class="car car--suv"><img src="assets/car-suv.webp" width="1000" height="667" alt="" loading="lazy"><span>Внедорожники</span></li>
+        <li class="car car--crossover"><img src="assets/car-crossover.webp" width="1000" height="667" alt="" loading="lazy"><span>Кроссоверы</span></li>
+        <li class="car car--coupe"><img src="assets/car-coupe.webp" width="1000" height="667" alt="" loading="lazy"><span>Лифтбеки</span></li>
+        <li class="car car--sedan"><img src="assets/car-sedan.webp" width="1000" height="579" alt="" loading="lazy"><span>Седаны</span></li>
+      </ul>
+      <div class="band">
+        <span class="band__light" aria-hidden="true"></span>
+        <div>
+          <h3 class="band__title">Ваш автомобиль&nbsp;— следующий проект</h3>
+          <p>Расскажите, каким вы&nbsp;хотите видеть свой автомобиль. Вместе подберём решение.</p>
+        </div>
+        <a class="button" href="#request"><span>Обсудить проект</span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></a>
+      </div>
+    </section>
+
+    <section class="block about" id="about" aria-labelledby="about-title">
+      <div class="block__photo about__photo" aria-hidden="true"><img src="assets/about-glass.webp" width="1672" height="941" alt="" loading="lazy"></div>
+      <div class="block__head about__head">
+        <p class="label">О компании</p>
+        <h2 class="big" id="about-title">Молодое автомобильное ателье</h2>
+        <p class="lead">Создаём стиль. Стремимся к&nbsp;большему.</p>
+        <p class="about__text">Мы&nbsp;убеждены, что качество не&nbsp;зависит от&nbsp;марки, стоимости или класса автомобиля. Каждый автомобиль заслуживает внимательного отношения и&nbsp;профессионального подхода.</p>
+      </div>
+      <div class="road">
+        <h3 class="mid">Наш путь развития</h3>
+        <ol class="road__steps">
+          <li class="road__line" role="presentation" aria-hidden="true"></li>
+          <li><h4>Сегодня&nbsp;— сервис</h4><p>Мойка, полировка и&nbsp;уход за&nbsp;салоном.</p></li>
+          <li><h4>Детейлинг и&nbsp;стайлинг</h4><p>Развитие направлений ухода и&nbsp;внешнего вида.</p></li>
+          <li><h4>Комплексные проекты</h4><p>Индивидуальные решения для автомобиля целиком.</p></li>
+          <li><h4>Разработки</h4><p>Собственные компоненты.</p></li>
+          <li><h4>Долгосрочная цель</h4><p>Собственные автомобили DEEPS.</p></li>
+        </ol>
+      </div>
+      <ul class="values" aria-label="Наши принципы">
+        <li><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5h14l6 8-13 15L3 13zM3 13h26M9 5l3 8 4 15 4-15 3-8"/></svg><span>Качество в&nbsp;деталях</span></li>
+        <li><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l10 4v8c0 6-4 10-10 12C10 26 6 22 6 16V8zM11.500 16l3 3 6-6.500"/></svg><span>Профессионализм в&nbsp;подходе</span></li>
+        <li><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l3.700 7.900 8.600 1.100-6.300 6 1.600 8.600L16 23.400 8.400 27.600 10 19l-6.300-6 8.600-1.100z"/></svg><span>Индивидуальность в&nbsp;решениях</span></li>
+        <li><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27C9 22 4 17.500 4 12a6 6 0 0112-2 6 6 0 0112 2c0 5.500-5 10-12 15z"/></svg><span>Уважение к&nbsp;каждому клиенту</span></li>
+      </ul>
+    </section>
+
+    <section class="block journal" id="journal" aria-labelledby="journal-title">
+      <div class="journal__head">
+        <h2 class="big" id="journal-title">Журнал <img class="mark" src="assets/deeps-wordmark.webp" width="1400" height="187" alt="DEEPS" loading="lazy" translate="no"></h2>
+        <p class="lead">Полезные материалы и&nbsp;экспертные советы из&nbsp;мира автомобилей.</p>
+      </div>
+      <article class="cover">
+        <div class="cover__photo" aria-hidden="true"><img src="assets/journal-winter.webp" width="1122" height="700" alt="" loading="lazy"></div>
+        <div class="cover__text">
+          <h3 class="cover__title"><a href="#journal-article">Как правильно ухаживать за&nbsp;автомобилем зимой?</a></h3>
+          <span class="link" aria-hidden="true">Читать статью<svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></span>
+        </div>
+      </article>
+      <div class="news">
+        <h3 class="mid">Будьте в&nbsp;курсе новостей</h3>
+        <p>Новые материалы журнала выходят в&nbsp;Telegram.</p>
+        <a class="button button--line" href="#telegram"><span>Подписаться</span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></a>
+      </div>
+    </section>
+
+    <section class="block club" id="club" aria-labelledby="club-title">
+      <div class="club__scene">
+        <div class="club__photo" aria-hidden="true"><img src="assets/club-row.webp" width="1800" height="700" alt="" loading="lazy"></div>
+        <div class="club__text">
+          <p class="label" translate="no">DEEPS CLUB</p>
+          <h2 class="big" id="club-title">Сообщество единомышленников</h2>
+          <p class="lead">Автомобили объединяют. Клуб открыт для владельцев любых автомобилей, участие бесплатное.</p>
+          <a class="button" href="#club-telegram"><span>Присоединиться в&nbsp;Telegram</span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></a>
+        </div>
+      </div>
+      <ul class="gains" aria-label="Что даёт клуб">
+        <li><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7h17v12H11l-5 4v-4H4zM24 12h4v12h-2v4l-4-4h-8v-2"/></svg><h4>Общение</h4><p>С&nbsp;теми, кто разделяет любовь к&nbsp;автомобилям.</p></li>
+        <li><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12l13-6 13 6-13 6zM9 15v7c4 3 10 3 14 0v-7M29 12v8"/></svg><h4>Знания</h4><p>Полезные советы по&nbsp;уходу за&nbsp;автомобилем.</p></li>
+        <li><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v20H5zM5 13h22M11 4v5M21 4v5M11 18h3M18 18h3M11 22h3"/></svg><h4>Встречи</h4><p>Даты объявим в&nbsp;Telegram, когда они появятся.</p></li>
+        <li><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 17V5h12l12 12-12 11zM10 11h.01"/></svg><h4>Предложения</h4><p>Специальные условия для участников&nbsp;— в&nbsp;планах.</p></li>
+      </ul>
+    </section>
+
+    <section class="block ideas" id="concepts" aria-labelledby="concepts-title">
+      <div class="ideas__head">
+        <h2 class="big" id="concepts-title">Концепты <img class="mark" src="assets/deeps-wordmark.webp" width="1400" height="187" alt="DEEPS" loading="lazy" translate="no"></h2>
+        <p class="ideas__motto">Идеи. Дизайн. Инженерия.</p>
+      </div>
+      <div class="panes" aria-hidden="true"><span class="pane" style="--i:0"><span><img src="assets/concept.webp" width="1500" height="748" alt="" loading="lazy"></span></span><span class="pane" style="--i:1"><span><img src="assets/concept.webp" width="1500" height="748" alt="" loading="lazy"></span></span><span class="pane" style="--i:2"><span><img src="assets/concept.webp" width="1500" height="748" alt="" loading="lazy"></span></span><span class="pane" style="--i:3"><span><img src="assets/concept.webp" width="1500" height="748" alt="" loading="lazy"></span></span><span class="pane" style="--i:4"><span><img src="assets/concept.webp" width="1500" height="748" alt="" loading="lazy"></span></span></div>
+      <div class="ideas__foot">
+        <img class="ideas__d" src="assets/deeps-d.webp" width="720" height="320" alt="" loading="lazy">
+        <p class="mid">DEEPS&nbsp;— путь к&nbsp;собственным автомобильным решениям</p>
+        <p class="ideas__note">Это направление развития: здесь будут идеи и&nbsp;эскизы, а&nbsp;не&nbsp;серийные автомобили.</p>
+      </div>
+    </section>
+
+    <section class="store" id="store" aria-labelledby="store-title">
+      <h2 class="mid" id="store-title">Магазин <span class="soon">Скоро</span></h2>
+      <ul><li>Одежда</li><li>Средства ухода</li><li>Аксессуары</li><li>Компоненты</li><li>Лимитированные коллекции</li></ul>
+    </section>
+
+    <section class="block contacts" id="contacts" aria-labelledby="contacts-title">
+      <div class="block__photo contacts__photo" aria-hidden="true"><img src="assets/contact-rear.webp" width="1800" height="828" alt="" loading="lazy"></div>
+      <div class="block__head">
+        <h2 class="big" id="contacts-title">Контакты <img class="mark" src="assets/deeps-wordmark.webp" width="1400" height="187" alt="DEEPS" loading="lazy" translate="no"></h2>
+        <p class="lead">Свяжитесь с&nbsp;нами. Обсудим ваш проект.</p>
+        <div class="row">
+          <a class="button" href="#telegram"><span>Написать в&nbsp;Telegram</span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></a>
+          <a class="button button--line" href="#request"><span>Обсудить проект</span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></a>
+        </div>
+        <p class="hours"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4a12 12 0 100 24 12 12 0 000-24zM16 9v7l4 3"/></svg><span>Время работы<br><b>Ежедневно с&nbsp;08:00 до&nbsp;00:00</b></span></p>
+      </div>
+      <div class="desk">
+        <form class="form" id="request" aria-labelledby="request-title">
+          <h3 class="mid" id="request-title">Обсудить проект</h3>
+          <p class="form__hint">Поля со&nbsp;звёздочкой обязательны.</p>
+          <div class="field"><label for="f-name">Имя *</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="f-contact">Телефон или мессенджер *</label><input id="f-contact" name="contact" type="text" autocomplete="tel" spellcheck="false" required></div>
+          <div class="field"><label for="f-service">Услуга</label>
+            <select id="f-service" name="service"><option value="">Нужна консультация</option><option>Мойка</option><option>Полировка кузова</option><option>Уход за салоном</option><option>Комплексный детейлинг</option></select></div>
+          <div class="field"><label for="f-car">Автомобиль и&nbsp;год</label><input id="f-car" name="car" type="text" autocomplete="off"></div>
+          <div class="field field--wide"><label for="f-task">Кратко о&nbsp;задаче</label><textarea id="f-task" name="task" rows="3"></textarea></div>
+          <div class="field field--wide field--check"><input id="f-agree" name="agree" type="checkbox" required><label for="f-agree">Согласен на&nbsp;обработку персональных данных по&nbsp;<a href="#privacy">политике конфиденциальности</a> *</label></div>
+          <div class="form__end"><button class="button" type="submit" disabled><span>Отправить заявку</span><svg class="arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg></button><p class="form__state" role="status"></p></div>
+        </form>
+        <div class="social">
+          <h3 class="mid">Мы&nbsp;в&nbsp;социальных сетях</h3>
+          <p>Новости, проекты и&nbsp;автомобильная культура.</p>
+          <ul translate="no"><li><a href="#telegram">Telegram</a></li><li><a href="#vk">VK</a></li><li><a href="#youtube">YouTube</a></li><li><a href="#max">MAX</a></li></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__top">
+      <a href="#top" class="footer__logo"><img src="assets/deeps-wordmark.webp" width="1400" height="187" alt="DEEPS, к началу страницы" loading="lazy" translate="no"></a>
+      <nav aria-label="Меню в подвале"><ul>
+        <li><a href="#services">Услуги</a></li><li><a href="#projects">Проекты</a></li><li><a href="#about">О&nbsp;нас</a></li><li><a href="#journal">Журнал</a></li><li><a href="#club">Клуб</a></li><li><a href="#store">Магазин</a></li><li><a href="#contacts">Контакты</a></li>
+      </ul></nav>
+    </div>
+    <div class="footer__end"><p>© 2026 <span translate="no">DEEPS</span>. Все права защищены.</p><a href="#privacy">Политика конфиденциальности</a></div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/form.js"></script>
+  <script src="js/animations.js"></script>
+</body>
+</html>
