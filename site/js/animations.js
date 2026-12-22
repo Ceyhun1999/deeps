@@ -81,36 +81,6 @@
         });
       }
 
-      // Клуб: фары загораются по одной машине, полосы разъезжаются с места
-      const lights = document.querySelector('.club__lights');
-      if (lights && window.ScrollTrigger) {
-        gsap.utils.toArray('img', lights).forEach((img, i) => {
-          gsap.fromTo(img, { opacity: 0.1, xPercent: i % 2 ? -5 : 5, scale: 1.1 }, {
-            opacity: 1, xPercent: 0, scale: 1, duration: 1.5, delay: i * 0.38, ease: 'power3.out',
-            scrollTrigger: { trigger: lights, start: 'top 70%', once: true },
-          });
-        });
-      }
-
-      // Финал: размытый кадр проясняется, фонари на миг вспыхивают, по рамке кнопки проходит свет
-      const finale = document.querySelector('.finale');
-      if (finale && window.ScrollTrigger) {
-        const part = gsap.utils.selector(finale);
-        gsap.timeline({ scrollTrigger: { trigger: finale, start: 'top 45%', once: true } })
-          .fromTo(part('.finale__blur'), { opacity: 1 }, { opacity: 0, duration: 2.2, ease: 'power2.inOut' }, 0)
-          .from(part('.finale__car'), { scale: 1.07, duration: 2.8, ease: 'power3.out' }, 0)
-          .add(() => finale.classList.add('is-lit'), 0.9);
-        if (window.SplitText) {
-          SplitText.create(part('.finale__title'), {
-            type: 'lines', mask: 'lines', autoSplit: true,
-            onSplit: (self) => gsap.from(self.lines, {
-              yPercent: 115, duration: 1.2, ease: 'power3.out', stagger: 0.12,
-              scrollTrigger: { trigger: finale, start: 'top 55%', once: true },
-            }),
-          });
-        }
-      }
-
       if (fine) {
         // Кадр чуть смещается за курсором, запас по краям даёт scale
         const x = gsap.quickTo(media, 'x', { duration: 1, ease: 'power3' });

@@ -13,7 +13,7 @@
 Сайты нужно открывать через локальный сервер: при открытии файла двойным щелчком WebGL-сцены не работают.
 
 ```sh
-python3 -m http.server 8800 --directory site
+python3 tools/serve.py
 ```
 
-Затем откройте http://localhost:8800. Для других вариантов укажите их папку.
+Затем откройте http://localhost:8800. Другие варианты: `python3 -m http.server 8801 --directory site-client` и `python3 -m http.server 8802 --directory site-long`.

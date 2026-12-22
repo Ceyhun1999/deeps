@@ -8,9 +8,9 @@
   const setMenu = (open) => { setOpen(menu, open); nav.classList.toggle('is-open', open); };
 
   menu.addEventListener('click', () => setMenu(!isOpen(menu)));
-  services.addEventListener('click', () => setOpen(services, !isOpen(services)));
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.nav__group')) setOpen(services, false);
+    if (e.target.closest('.nav a')) setOpen(services, false);
     if (e.target.closest('.nav a') || !e.target.closest('.header')) setMenu(false);
   });
   document.addEventListener('keydown', (e) => {
@@ -19,7 +19,47 @@
     else if (isOpen(menu)) { setMenu(false); menu.focus(); }
   });
 
+  // Панель услуг: открывается наведением мыши, нажатием и с клавиатуры; фото грузятся при первом обращении
+  const group = nav.querySelector('.nav__group');
+  const rows = [...group.querySelectorAll('.nav__services li')];
+  const wide = matchMedia('(min-width: 1180px)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let timer = 0, openedAt = 0;
+  const load = () => group.querySelectorAll('img[data-src]').forEach((i) => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
+  const setServices = (open) => {
+    clearTimeout(timer);
+    if (open) { load(); if (!isOpen(services)) openedAt = performance.now(); }
+    setOpen(services, open);
+  };
+  function pick(row) {
+    const old = rows.find((r) => r.classList.contains('is-on'));
+    if (row === old) return;
+    rows.forEach((r) => { r.classList.toggle('was-on', r === old); r.classList.toggle('is-on', r === row); });
+    if (!wide.matches || still.matches) return;
+    // новое фото въезжает наклонным окном, сам снимок при этом стоит на месте
+    const shot = row.querySelector('.nav__shot'), x = shot.offsetWidth;
+    const move = { duration: 650, easing: 'cubic-bezier(.65, 0, .2, 1)' };
+    shot.animate([{ transform: `translateX(${x}px) skewX(-11deg)` }, { transform: 'translateX(0) skewX(-11deg)' }], move);
+    shot.firstElementChild.animate([{ transform: `skewX(11deg) translateX(${-x}px)` }, { transform: 'skewX(11deg) translateX(0)' }], move);
+  }
+  rows.forEach((row) => {
+    row.addEventListener('pointerenter', () => pick(row));
+    row.addEventListener('focusin', () => pick(row));
+  });
+  // сразу после открытия наведением нажатие не закрывает панель
+  services.addEventListener('click', () => { if (!isOpen(services) || performance.now() - openedAt > 600) setServices(!isOpen(services)); });
+  const hover = (open, delay) => (e) => {
+    if (e.pointerType !== 'mouse' || !wide.matches) return;
+    if (open) load();
+    clearTimeout(timer);
+    timer = setTimeout(setServices, delay, open);
+  };
+  group.addEventListener('pointerenter', hover(true, 140));
+  group.addEventListener('pointerleave', hover(false, 260));
+  group.addEventListener('focusout', (e) => { if (wide.matches && e.relatedTarget && !group.contains(e.relatedTarget)) setServices(false); });
+
   const hero = document.querySelector('.hero');
+  if (!hero) return; // на внутренних страницах слайдов нет
   const slides = [...hero.querySelectorAll('.hero__slide')];
   const texts = [...hero.querySelectorAll('.hero__text')];
   const pager = hero.querySelector('.pager');
@@ -87,9 +127,20 @@
   addEventListener('load', () => slides.forEach((s) => { s.loading = 'eager'; }));
 })();
 
+// Внутренние страницы: у закреплённой шапки появляется фон, как только страница сдвинулась
+(() => {
+  if (!document.body.classList.contains('page-inner')) return;
+  const header = document.querySelector('.header');
+  let frame = 0;
+  const draw = () => { frame = 0; header.classList.toggle('is-solid', scrollY > 8); };
+  addEventListener('scroll', () => { frame ||= requestAnimationFrame(draw); }, { passive: true });
+  draw();
+})();
+
 // Линия прогресса: ширина повторяет прокрутку
 (() => {
   const line = document.querySelector('.progress');
+  if (!line) return; // линия прогресса только на главной
   let frame = 0;
   const draw = () => {
     frame = 0;

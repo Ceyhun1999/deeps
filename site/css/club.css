@@ -1,0 +1,67 @@
+/* DEEPS CLUB. Ночная стоянка: три машины и пустое место. Прокрутка выводит четвёртую из темноты, остальные мигают ей (club-page.js) */
+.meet { --u: min(1vw, 1.46vh); position: relative; min-height: 100vh; min-height: 100svh; padding: 124px var(--gutter) calc(var(--u) * 25 + 9vh); overflow: hidden; overflow: clip; isolation: isolate; background: var(--black); }
+.meet__scene { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 58%, rgb(38 41 46 / .75) 76%, rgb(20 22 25 / .7) 90%, var(--black)); }
+.meet__row { position: absolute; left: calc(50% - var(--u) * 50); bottom: 5vh; width: calc(var(--u) * 100); height: calc(var(--u) * 25); }
+/* у всех машин один кадр и масштаб; пол на 84.9% высоты, ниже отражение */
+.meet__car { --w: 26; position: absolute; left: calc(var(--u) * var(--x)); bottom: calc(var(--u) * (var(--b, 0) - var(--w) * .1704)); width: calc(var(--u) * var(--w)); padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; transform-origin: 50% 84.9%; will-change: transform; }
+.meet__car > img { display: block; width: 100%; height: auto; }
+.meet__car--1 { --x: -.9; }
+.meet__you { --x: 24; }
+.meet__car--3 { --x: 48.9; }
+.meet__car--4 { --x: 74.4; }
+.meet__car .meet__beam { position: absolute; inset: 0; height: 100%; opacity: .3; pointer-events: none; will-change: opacity; }
+/* область нажатия и наведения: сам кузов, а не весь кадр */
+.meet__car::after { content: ""; position: absolute; inset: 24% 6% 16%; pointer-events: auto; }
+/* разметка свободного места */
+.meet__slot { position: absolute; left: calc(var(--u) * 24.6); bottom: calc(var(--u) * -3.4); width: calc(var(--u) * 24.6); height: calc(var(--u) * 9); }
+.meet__slot i { position: absolute; bottom: 0; width: 3px; height: 100%; background: linear-gradient(rgb(225 235 255 / .15), #fff); box-shadow: 0 0 16px 1px rgb(225 235 255 / .5); transform-origin: 50% 100%; }
+.meet__slot i:first-child { left: 0; transform: skewX(-24deg); }
+.meet__slot i:last-child { right: 0; transform: skewX(24deg); }
+.meet__text { position: relative; width: min(100%, 66rem); }
+.meet__title { margin: 0; font: 300 clamp(2rem, min(4.4vw, 7.6vh), 5.2rem)/1.05 var(--font-display); letter-spacing: -.045em; overflow-wrap: break-word; }
+.meet__words > * { min-width: 0; }
+.meet__words p { max-width: 31em; margin: clamp(14px, 2.2vh, 22px) 0 clamp(20px, 3.2vh, 32px); color: #dadde0; font-size: 1.125rem; }
+/* со сценой оба текста стоят на одном месте и сменяют друг друга */
+.is-live .meet__words { display: grid; }
+.is-live .meet__words > * { grid-area: 1 / 1; }
+.meet__title { max-width: 12em; }
+.is-live .meet__second { visibility: hidden; opacity: 0; }
+
+/* Что даёт клуб: горящая метка у того, что есть сразу, погашенная у того, что впереди */
+.perks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px clamp(40px, 8vw, 150px); padding: clamp(72px, 13vh, 150px) var(--gutter); background: var(--black); }
+.perks__group h2 { margin: 0 0 clamp(16px, 3vh, 30px); font: 500 clamp(1.0625rem, 1.25vw, 1.4rem)/1.3 var(--font-text); }
+.perks ul { margin: 0; padding: 0; list-style: none; }
+.perks__row { position: relative; padding: clamp(18px, 3vh, 30px) 0 clamp(18px, 3vh, 30px) 34px; border-top: 1px solid rgb(211 214 218 / .16); }
+.perks__row i { position: absolute; left: 6px; top: clamp(24px, 3.7vh, 38px); width: 4px; height: clamp(26px, 2.6vw, 42px); background: #4a4f55; transform: skewX(-11deg); }
+.perks__row i::after { content: ""; position: absolute; inset: 0; background: #fff; box-shadow: 0 0 18px 2px rgb(225 235 255 / .65); opacity: 0; }
+.is-now i::after { opacity: 1; }
+.perks__row h3 { margin: 0; font: 300 clamp(1.45rem, 2.6vw, 3rem)/1.15 var(--font-display); letter-spacing: -.035em; }
+.perks__row p { margin: 8px 0 0; color: #b9bec4; }
+.is-soon h3 { color: #a4a9af; }
+@media (prefers-reduced-motion: no-preference) {
+  .perks.is-dark .perks__row i::after { opacity: 0; }
+  .perks__row.is-lit i::after { animation: perk-on .9s both; }
+  .is-soon.is-lit i::after { animation: perk-try 1.1s both; }
+}
+@keyframes perk-on { 0%, 34% { opacity: 0; } 14%, 24%, 52%, 100% { opacity: 1; } }
+@keyframes perk-try { 0%, 40%, 100% { opacity: 0; } 18%, 28% { opacity: .55; } 58% { opacity: .25; } }
+
+@media (max-width: 860px) { .perks { grid-template-columns: minmax(0, 1fr); } }
+/* вертикальный экран: машины в два ряда */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .meet { --u: min(1vw, .56vh); padding: 108px var(--gutter) calc(var(--u) * 86 + 4vh); }
+  .meet__row { bottom: 5vh; height: calc(var(--u) * 84); }
+  .meet__car { --w: 51; }
+  .meet__car--1 { --x: -1.2; --b: 35; }
+  .meet__car--4 { --x: 49.8; --b: 37; }
+  .meet__you { --x: -1; --b: 0; z-index: 1; }
+  .meet__car--3 { --x: 49.8; --b: 0; z-index: 1; }
+  .meet__slot { left: calc(var(--u) * 1); bottom: calc(var(--u) * -4); width: calc(var(--u) * 47); height: calc(var(--u) * 15); }
+  .meet__text { width: auto; max-width: 40rem; }
+}
+@media (max-width: 600px) { .meet__title { font-size: clamp(1.5rem, 7.5vw, 2.1rem); } .meet .button { width: 100%; } .meet__words p { font-size: 1.0625rem; } }
+
+/* низкие ноутбуки: машины чуть меньше, чтобы крыша не касалась кнопки */
+@media (max-height: 760px) and (min-aspect-ratio: 1/1) {
+  .meet { --u: min(1vw, 1.25vh); padding-top: 100px; }
+}

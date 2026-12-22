@@ -29,12 +29,12 @@
     grip.style.transform = `translateX(${state.at > 1 ? g : Math.min(W - reach, Math.max(reach, g))}px) translateX(-50%)`;
   }
   function say() {
-    const before = Math.round(state.at * 100);
+    const before = Math.round(Math.min(1, state.at) * 100);
     grip.setAttribute('aria-valuenow', before);
     grip.setAttribute('aria-valuetext', `${before}% кадра до, ${100 - before}% после`);
   }
 
-  let frame = 0;
+  let frame = 0, grab = null;
   function glide(to, time, ease = (t) => 1 - (1 - t) ** 3) {
     cancelAnimationFrame(frame);
     if (calm.matches) time = 0;
@@ -50,18 +50,52 @@
   }
   const clamp = (v) => Math.min(MAX, Math.max(MIN, v));
 
-  // Первый показ: свет заходит справа и открывает чистый кузов
-  let shown = calm.matches;
+  // Прокрутка ведёт свет по кузову, экран стоит, пока машина не станет чистой.
+  // Если линию сдвинули рукой, при следующей прокрутке она плавно возвращается на свой путь
+  const START = innerWidth < 1024 ? 1.34 : 1.12; // лампа и ручка ждут за краем экрана
+  let driven = false, want = START, shift = 0;
+  if (window.gsap && window.ScrollTrigger) {
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 480px)', () => {
+      driven = true;
+      root.classList.add('is-driven');
+      const path = { at: START };
+      state.at = want = START;
+      draw();
+      let was = 0;
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: root, pin: true, refreshPriority: 1, start: 'top top', end: () => `+=${innerHeight * 1.5}`, scrub: deepsScroll.scrub(0.5), invalidateOnRefresh: true },
+      });
+      tl.to(path, {
+        at: MIN, duration: 1.25, ease: 'sine.inOut',
+        onUpdate: () => {
+          const p = tl.progress();
+          if (p === was) return;
+          cancelAnimationFrame(frame);
+          shift = grab ? 0 : (state.at - want) * Math.max(0, 1 - Math.abs(p - was) * 8);
+          was = p;
+          want = path.at;
+          if (grab?.moved) return;
+          state.at = want + shift;
+          draw();
+          say();
+        },
+      }).to({}, { duration: 0.25 });
+      ScrollTrigger.sort();
+      return () => { driven = false; root.classList.remove('is-driven'); state.at = REST; measure(); draw(); say(); };
+    });
+  }
+
+  // Без прокрутки первый показ идёт сам: свет заходит справа и открывает чистый кузов
+  let shown = calm.matches || driven;
   const show = () => { shown = true; watch.disconnect(); };
   const watch = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting || shown) return;
+    if (!e.isIntersecting || shown || driven) return;
     show();
     glide(REST, 2600, (t) => t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
   }, { threshold: 0.45 });
   watch.observe(photo);
 
   // Указатель: щелчок ставит линию, движение ведёт её за собой
-  let grab = null;
   const place = (e) => {
     const r = photo.getBoundingClientRect();
     return (e.clientX - r.left + (e.clientY - r.top - r.height / 2) * LEAN) / W;

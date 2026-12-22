@@ -9,6 +9,8 @@
   const about = passage.querySelector('.about');
   const services = passage.querySelector('.services');
   const q = gsap.utils.selector(about);
+  // в высотах экрана: дорога до услуг, шаг между услугами, пауза на последней
+  const LEAD = 4, STEP = 0.7, REST = 0.3, TAIL = STEP * (deepsServices.count - 1) + REST;
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 480px)', () => {
     passage.classList.add('is-passage');
@@ -140,7 +142,7 @@
     let covered = null;
     function check() {
       const open = tl?.labels.open;
-      if (open === undefined) return;
+      if (open === undefined || !tl.scrollTrigger) return; // сцену уже разбирают
       const now = Math.max(tl.time(), tl.scrollTrigger.progress === 1 ? tl.duration() : 0) < open + 1.6;
       if (now !== covered) cover(covered = now);
     }
@@ -148,8 +150,8 @@
     tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: passage, pin: true, start: 'top top', end: () => `+=${innerHeight * 4}`,
-        scrub: 0.5, invalidateOnRefresh: true, onRefreshInit: aim, onRefresh: () => { render(); check(); }, onScrubComplete: () => check(),
+        trigger: passage, pin: true, refreshPriority: 2, start: 'top top', end: () => `+=${innerHeight * (LEAD + TAIL)}`,
+        scrub: deepsScroll.scrub(0.5), invalidateOnRefresh: true, onRefreshInit: aim, onRefresh: () => { render(); check(); }, onScrubComplete: () => check(),
       },
     });
 
@@ -188,6 +190,13 @@
       .set(about, { visibility: 'hidden' })
       .to({}, { duration: 0.25 });
 
+    // 4. Прокрутка ведёт по услугам; проекты появляются, когда открыта последняя
+    const screen = tl.duration() / LEAD, last = deepsServices.count - 1, list = { k: 0 };
+    deepsServices.start((id) => deepsScroll.glide(Math.ceil(tl.scrollTrigger.start + innerHeight * (LEAD + id * STEP))));
+    tl.to(list, { k: last, duration: last * STEP * screen, onUpdate: () => deepsServices.scrub(list.k) })
+      .to({}, { duration: REST * screen });
+
+    ScrollTrigger.sort(); // после поворота экрана сцена собирается заново, но считаться должна первой
     const st = tl.scrollTrigger;
     // карусель стоит, пока окно не открылось наполовину
     // onUpdate молчит, если страницу открыли сразу ниже сцены, поэтому проверяем и после пересчёта
@@ -201,11 +210,12 @@
     });
 
     // Якорь и клавиатура ведут к открытым услугам, а не под шторки
-    const open = () => scrollTo({ top: st.end, behavior: 'instant' });
+    const ready = () => st.start + innerHeight * LEAD; // шторки разошлись, открыта первая услуга
+    const open = () => deepsScroll.jump(ready());
     const goals = {
-      '#services': () => { open(); services.tabIndex = -1; services.focus({ preventScroll: true }); },
+      '#services': () => deepsScroll.glide(ready(), () => { services.tabIndex = -1; services.focus({ preventScroll: true }); }),
       // закреплённый блок браузер считает видимым и сам к его началу не возвращается
-      '#about': () => { scrollTo({ top: st.start, behavior: 'instant' }); about.style.visibility = 'visible'; about.tabIndex = -1; about.focus({ preventScroll: true }); },
+      '#about': () => deepsScroll.glide(st.start, () => { about.style.visibility = 'visible'; about.tabIndex = -1; about.focus({ preventScroll: true }); }),
     };
     on(document, 'click', (e) => {
       const hash = e.target.closest('a')?.getAttribute('href');
@@ -214,7 +224,7 @@
       if (location.hash !== hash) history.pushState(null, '', hash);
       goals[hash]();
     });
-    on(services, 'focusin', () => { if (scrollY < st.end - 2) open(); });
+    on(services, 'focusin', () => { if (scrollY < ready() - 2) open(); });
     const arrive = () => {
       if (!/^#[\w-]+$/.test(location.hash)) return;
       if (location.hash === '#services') open();
@@ -226,6 +236,7 @@
 
     return () => {
       off.abort();
+      deepsServices.end();
       cover(false);
       splits.forEach((s) => s.revert());
       gsap.set(about, { clearProps: 'visibility' });

@@ -1,6 +1,8 @@
 // Сцена услуг: текущее фото во всю высоту, следующие стоят за ним наклонными створками.
 // Слева один список: текущая услуга раскрыта в своей строке.
 // Следующая створка наезжает на текущую; линия света на её кромке показывает, когда это случится.
+// Обычно створки ведёт прокрутка (about.js вызывает deepsServices). На низких экранах и без GSAP
+// они листаются сами каждые 3 секунды.
 // Без JS остаётся обычная лента карточек. Движутся только transform и opacity.
 (() => {
   const root = document.querySelector('.services');
@@ -27,7 +29,8 @@
   arrows.hidden = false;
 
   let order = items.map((_, i) => i);      // order[0] видна целиком, дальше очередь створок
-  let slots = [], busy = false, held = false, visible = false, covered = false, clock = 0, bar;
+  let slots = [], busy = false, held = false, visible = false, covered = false, clock = 0, bar, next = null;
+  let drive = null, spot = 0;              // drive(id) прокручивает страницу к услуге, spot: место в ленте от 0 до n - 1
 
   // высота раскрытой строки по самой длинной услуге
   function reserve() {
@@ -64,6 +67,49 @@
       shade.style.opacity = s.shade;
     });
   }
+  // Кадр для места k: сначала на кромке следующей створки растёт свет, затем она наезжает на текущую
+  const HOLD = 0.38;
+  function scrub(k) {
+    spot = k;
+    const base = Math.min(n - 1, Math.floor(k)), u = k - base;
+    const p = Math.max(0, (u - HOLD) / (1 - HOLD)), t = p * p * (3 - 2 * p);
+    const mix = (a, b) => a + (b - a) * t;
+    items.forEach(({ panel, img, shade, led }, id) => {
+      const j = (id - base + n) % n, s = slots[j];
+      const to = j ? slots[j - 1] : { x: s.x, img: -s.x * 0.1, shade: 0.5 };
+      panel.style.zIndex = j + 1;
+      panel.style.transform = tx(mix(s.x, to.x));
+      img.style.transform = tx(mix(s.img, to.img));
+      shade.style.opacity = mix(s.shade, to.shade);
+      led.style.transform = `scaleY(${j === 1 ? Math.min(1, u / HOLD) : 0})`;
+      led.style.opacity = j === 1 ? 1 - Math.max(0, (t - 0.6) / 0.4) : 0;
+    });
+    order = items.map((_, i) => (base + i) % n);
+    const now = t > 0.5 ? (base + 1) % n : base;
+    if (!items[now].copy.classList.contains('is-current')) show(now, 500);
+  }
+  const goal = (id) => drive(Math.min(n - 1, Math.max(0, id)));
+  window.deepsServices = {
+    count: n,
+    scrub: (k) => { if (drive) scrub(k); },
+    start(go) {
+      drive = go;
+      stop();
+      bar?.cancel();
+      root.classList.add('is-driven');
+      items.forEach(({ copy }) => copy.setAttribute('aria-live', 'off'));
+      fit();
+    },
+    end() {
+      drive = null;
+      root.classList.remove('is-driven');
+      items.forEach(({ led }) => led.removeAttribute('style'));
+      order = items.map((_, i) => i);
+      show(0, 0);
+      fit();
+      plan();
+    },
+  };
   function slide(id, a, b, duration) {
     const { panel, img, shade } = items[id], o = { duration, easing: EASE, fill: 'forwards' };
     return [
@@ -110,36 +156,40 @@
       moves = from.flatMap((id, i) => (i < n - 1 ? slide(id, slots[i], slots[i + 1], duration) : slide(id, { ...slots[0], shade: 0.5 }, slots[0], duration)));
     }
     await Promise.allSettled(moves.map((m) => m.finished));
-    place();
+    if (drive) scrub(spot); else place();
     moves.forEach((m) => m.cancel());
   }
-  async function travel(dir, count = 1) {
+  async function travel(dir, count = 1, auto = false) {
+    if (drive) { goal(Math.round(spot) + dir); return; }
     if (busy || !count) return;
     busy = true;
     stop();
     for (let i = 0; i < count; i++) await step(dir, count > 1 ? 520 : TIME);
     busy = false;
-    plan();
+    const id = next;
+    next = null;
+    if (id !== null && id !== order[0]) jump(id); // нажали, пока створки ехали
+    else plan(auto);
   }
 
   function stop() { clearTimeout(clock); }
-  function plan() {
-    if (busy) return;
+  // после автосмены шаг ровно 3 секунды вместе с движением; после любого действия человека полные 3 секунды покоя
+  function plan(auto) {
+    if (busy || drive) return;
     stop();
     bar?.cancel();
     const run = !calm.matches && !held && visible && !covered && !document.hidden;
     items.forEach(({ copy }) => copy.setAttribute('aria-live', run ? 'off' : 'polite'));
     if (!run) return;
-    // 3 секунды между сменами вместе с самим движением
-    const wait = DELAY - TIME;
+    const wait = auto === true ? DELAY - TIME : DELAY, total = wait + TIME;
     const led = items[order[1]].led;
     bar = led.animate([
       { transform: 'scaleY(0)', opacity: 1, easing: 'linear' },
-      { transform: 'scaleY(1)', opacity: 1, offset: wait / DELAY },
-      { transform: 'scaleY(1)', opacity: 1, offset: 0.85 },
+      { transform: 'scaleY(1)', opacity: 1, offset: wait / total },
+      { transform: 'scaleY(1)', opacity: 1, offset: (wait + TIME * 0.6) / total },
       { transform: 'scaleY(1)', opacity: 0 },
-    ], { duration: DELAY });
-    clock = setTimeout(() => travel(1), wait);
+    ], { duration: total });
+    clock = setTimeout(() => travel(1, 1, true), wait);
   }
 
   arrows.addEventListener('click', (e) => {
@@ -147,11 +197,14 @@
     if (move) { bar?.cancel(); travel(Number(move.dataset.move)); }
   });
   function jump(id) {
+    if (drive) { goal(id); return; }
+    if (busy) { next = id; return; }
+    if (id === order[0]) { plan(); return; } // открытая карточка: отсчёт начинается заново
     const at = order.indexOf(id);
     bar?.cancel();
     if (at <= n / 2) travel(1, at); else travel(-1, n - at);
   }
-  items.forEach(({ panel, name }, id) => [panel, name].forEach((el) => el.addEventListener('click', () => { if (order[0] !== id) jump(id); })));
+  items.forEach(({ panel, name }, id) => [panel, name].forEach((el) => el.addEventListener('click', () => jump(id))));
 
   // пока человек наводит курсор на список или ходит по ним с клавиатуры, сцена стоит
   [...items.map((i) => i.copy), all, arrows].forEach((el) => {
@@ -176,7 +229,7 @@
     if (Math.abs(dx) > 40) { bar?.cancel(); travel(dx < 0 ? 1 : -1); }
   }, { passive: true });
 
-  const fit = () => { reserve(); measure(); place(); };
+  const fit = () => { reserve(); measure(); if (drive) scrub(spot); else place(); };
   show(order[0], 0);
   fit();
   document.fonts?.ready.then(fit);

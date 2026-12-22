@@ -1,0 +1,101 @@
+/* Служебные страницы: 404, итог отправки заявки, сцена политики */
+
+/* 404: грязная машина ждёт в студии. Нажатие «На главную» моет её светом и увозит (lost.js). Движутся transform и opacity */
+.lost { --car: min(60vw, 108vh, 1060px); position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; padding: 110px var(--gutter) 64px; overflow: hidden; overflow: clip; isolation: isolate; background: var(--black); }
+.lost__scene { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 55%, rgb(44 47 52 / .6) 66%, rgb(34 37 41 / .62) 84%, var(--black)); }
+/* лампы студии под тем же углом 11°; лента едет вправо, когда машина едет влево */
+.lost__posts { position: absolute; left: calc(46vw - 9 * (23vw + 3px)); top: 0; height: 66%; display: flex; gap: 23vw; will-change: transform; }
+.lost__posts span { position: relative; flex: none; width: 3px; height: 100%; background: linear-gradient(transparent 10%, rgb(255 255 255 / .75) 40% 88%, transparent); transform: skewX(-11deg); }
+/* лампы за текстом загораются, только когда машина тронулась */
+.lost__posts span:nth-child(-n+9) { opacity: 0; transition: opacity .6s .25s; }
+.is-leaving .lost__posts span { opacity: 1; }
+.lost__posts span::before { content: ""; position: absolute; inset: 0 -5vw; background: linear-gradient(90deg, transparent, rgb(214 226 236 / .09) 50%, transparent); -webkit-mask-image: linear-gradient(transparent 12%, #000 45% 85%, transparent); mask-image: linear-gradient(transparent 12%, #000 45% 85%, transparent); }
+.lost__car { position: absolute; right: -1.5vw; bottom: 11vh; width: var(--car); aspect-ratio: 1110 / 650; transform-origin: 50% 92%; will-change: transform; }
+/* снимок развёрнут влево, к кнопке «На главную»; внутри всё считается в координатах снимка, поэтому наклоны здесь с обратным знаком */
+.lost__flip { position: absolute; inset: 0; transform: scaleX(-1); }
+.lost__layer { position: absolute; inset: 0; }
+.lost__layer > img { display: block; width: 100%; height: 100%; }
+.lost__shadow { position: absolute; left: 3%; right: 2%; bottom: -1%; height: 17%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .85) 35%, rgb(0 0 0 / .5) 66%, transparent); }
+/* чистый слой виден только внутри наклонного окна; окно сдвигается справа налево вместе с лампой */
+.lost__wash { position: absolute; left: 0; top: -12%; bottom: -12%; width: 130%; overflow: hidden; transform-origin: 0 50%; transform: translateX(95%) skewX(11deg); will-change: transform; }
+.lost__wash .lost__layer { inset: 9.677% auto 9.677% 0; width: 76.923%; transform-origin: 0 50%; transform: skewX(-11deg) translateX(-123.5%); will-change: transform; }
+.lost__lamp { position: absolute; left: -2px; top: -22%; bottom: -14%; width: 4px; background: linear-gradient(transparent, #fff 26% 80%, transparent); opacity: 0; transform-origin: 50% 50%; will-change: transform; }
+.lost__lamp::before { content: ""; position: absolute; inset: 0 -90px; background: linear-gradient(90deg, transparent, rgb(225 235 255 / .3), transparent); -webkit-mask-image: linear-gradient(transparent, #000 34% 74%, transparent); mask-image: linear-gradient(transparent, #000 34% 74%, transparent); }
+/* диски: круг сплющен в эллипс снаружи, вращается внутри */
+.rim { position: absolute; display: block; opacity: 0; }
+.rim--rear { left: calc(776 / 1110 * 100%); top: calc(490 / 650 * 100%); width: calc(192 / 1110 * 100%); aspect-ratio: 1; transform: translate(-50%, -50%) rotate(1.5deg) scaleX(.323); }
+.rim--front { left: calc(1039.5 / 1110 * 100%); top: calc(418 / 650 * 100%); width: calc(137 / 1110 * 100%); aspect-ratio: 1; transform: translate(-50%, -50%) rotate(2deg) scaleX(.263); }
+.rim i { display: block; width: 100%; height: 100%; will-change: transform; }
+.rim img { display: block; width: 100%; height: 100%; }
+/* стоп-сигналы */
+.lost__stop { position: absolute; inset: 20% 30% 30% -14%; background: radial-gradient(26% 30% at 27% 52%, rgb(255 46 38 / .5), transparent), radial-gradient(30% 32% at 73% 53%, rgb(255 46 38 / .6), transparent); mix-blend-mode: screen; opacity: 0; pointer-events: none; }
+/* ворота: за ними настоящая первая страница. Слой размером с экран, сначала уменьшен, в конце раскрывается целиком */
+.lost__gate { --slant: calc(100vh * .1944); position: fixed; left: calc(var(--slant) * -.5 - 2px); top: 0; width: calc(100vw + var(--slant) + 4px); height: 100vh; opacity: 0; visibility: hidden; transform: skewX(-11deg); will-change: transform; }
+.lost__frame { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.lost__frame picture { position: absolute; inset: 0; visibility: hidden; }
+.lost__frame img { position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; transform: translateX(-50%) skewX(11deg); }
+.lost__gate > i { position: absolute; top: -3%; bottom: -3%; left: -5px; width: 10px; background: #fff; box-shadow: 0 0 60px 14px rgb(225 235 255 / .6); }
+.lost__gate > i:last-child { left: auto; right: -5px; }
+.lost__text { width: min(100%, 35rem); }
+.lost__code { margin: 0 0 14px; color: #b9bec4; font: 300 1.25rem/1 var(--font-display); letter-spacing: -.02em; }
+.lost__title { margin: 0; font: 300 clamp(2.1rem, min(4.4vw, 9vh), 5rem)/1.05 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
+.lost__lead { max-width: 20em; margin: clamp(16px, 2.6vh, 26px) 0 clamp(24px, 4vh, 36px); color: #dadde0; font-size: 1.1875rem; }
+.lost__links { display: flex; flex-wrap: wrap; gap: 14px; }
+.lost.is-leaving { z-index: 20; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .lost__stop { transition: opacity .25s; } }
+@media (hover: hover) { .lost:has(.lost__go:hover) .lost__stop { opacity: .9; } }
+.lost:has(.lost__go:focus-visible) .lost__stop { opacity: .9; }
+
+@media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
+  .lost { --car: min(98vw, 72vh); align-items: flex-start; padding-top: 150px; }
+  .lost__car { right: auto; left: calc(50% - var(--car) * .5); bottom: 7vh; }
+  .lost__posts { left: calc(16vw - 9 * (30vw + 3px)); top: auto; bottom: calc(7vh + var(--car) * .22); height: calc(var(--car) * .5); gap: 30vw; }
+}
+
+/* Итог заявки: машина отвечает фарами. Отправлено: два коротких сигнала, и фары горят. Не отправлено: мигнули и погасли */
+.reply { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; padding-top: 76px; overflow: hidden; overflow: clip; background: var(--black); }
+.reply__text { position: relative; z-index: 1; display: grid; flex: 1; align-content: center; justify-items: center; padding: 40px var(--gutter) 24px; text-align: center; }
+.reply__title { margin: 0 0 clamp(16px, 2.6vh, 26px); font: 300 clamp(2rem, min(5.6vw, 10vh), 6.4rem)/1.05 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
+.reply__title:focus { outline: none; }
+.reply__text p { max-width: 30em; margin: 0 0 8px; color: #dadde0; font-size: 1.125rem; text-wrap: balance; }
+.reply__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: clamp(22px, 4vh, 38px); }
+.reply__car { position: relative; width: min(100%, 1320px); margin: 0 auto; }
+.reply__body { display: block; width: 100%; height: auto; -webkit-mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent), linear-gradient(transparent, #000 44% 52%, rgb(0 0 0 / .82) 64%, rgb(0 0 0 / .42) 80%, rgb(0 0 0 / .12) 92%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent), linear-gradient(transparent, #000 44% 52%, rgb(0 0 0 / .82) 64%, rgb(0 0 0 / .42) 80%, rgb(0 0 0 / .12) 92%, transparent); mask-composite: intersect; }
+.reply__beam { position: absolute; left: 0; top: -60.15%; width: 125%; max-width: none; height: auto; pointer-events: none; mix-blend-mode: screen; -webkit-mask: linear-gradient(90deg, transparent, #000 9%), linear-gradient(#000 44%, rgb(0 0 0 / .7) 53%, rgb(0 0 0 / .25) 63%, transparent 72%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 9%), linear-gradient(#000 44%, rgb(0 0 0 / .7) 53%, rgb(0 0 0 / .25) 63%, transparent 72%); mask-composite: intersect; } /* свечение гаснет раньше нижнего края блока */
+.reply--error .reply__body { opacity: .42; }
+.reply--error .reply__beam { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  /* машина подъезжает из темноты, потом отвечает фарами */
+  .reply__car { transform-origin: 50% 100%; animation: reply-come 1.5s both cubic-bezier(.16, .7, .2, 1); }
+  .reply--sent .reply__beam { animation: reply-yes 1.9s 1.15s both; }
+  .reply--error .reply__beam { animation: reply-no 1.5s 1.15s both; }
+  .reply.is-leaving :is(.reply__car, .reply__beam) { animation: none; } /* дальше ведёт service.js */
+}
+@keyframes reply-come { from { opacity: 0; transform: translateY(-34%) scale(.5); } 40% { opacity: 1; } }
+@keyframes reply-yes { 0%, 24%, 46% { opacity: 0; } 8%, 18%, 32%, 40% { opacity: 1; } 78%, 100% { opacity: .85; } }
+@keyframes reply-no { 0%, 34% { opacity: 0; } 10%, 22% { opacity: .5; } 44% { opacity: .22; } 100% { opacity: 0; } }
+
+.reply__flood { position: absolute; inset: 0; z-index: 2; background: radial-gradient(90% 75% at 50% 62%, #f4f7fc 8%, rgb(214 224 238 / .85) 34%, rgb(60 66 76 / .9) 70%, var(--black)); opacity: 0; pointer-events: none; }
+.reply.is-leaving { pointer-events: none; }
+
+/* Политика: строки с данными, лампа закрывает их. Под курсором она идёт за ним */
+.veil { position: relative; align-self: end; overflow: hidden; overflow: clip; cursor: ew-resize; }
+.veil__rows { display: grid; background: var(--black); }
+.veil__rows p { display: grid; align-content: center; gap: 8px; height: 92px; margin: 0; border-bottom: 1px solid rgb(211 214 218 / .16); }
+.veil__rows p:last-child { border-bottom: 0; }
+.veil__rows span { color: #a9aeb4; font-size: .875rem; line-height: 1.2; }
+.veil__rows b { font: 300 clamp(1.2rem, 1.7vw, 1.75rem)/1.2 var(--font-display); letter-spacing: -.03em; white-space: nowrap; }
+.veil__rows i { display: block; height: 1.3rem; margin: .1rem 0; background: linear-gradient(100deg, #686e76, #33373c); transform: skewX(-11deg); transform-origin: 0 100%; }
+.veil__shut { position: absolute; inset: 0 0 0 -30%; overflow: hidden; transform: skewX(-11deg); will-change: transform; }
+.veil__shut .veil__rows { position: absolute; left: 23.077%; right: 0; top: 0; transform: skewX(11deg); will-change: transform; }
+.veil__lamp { position: absolute; left: -1px; top: -4%; bottom: -4%; width: 2px; background: #fff; box-shadow: 0 0 22px 3px rgb(225 235 255 / .7); opacity: 0; will-change: transform; }
+.veil__lamp::before { content: ""; position: absolute; inset: 0 -60px; background: linear-gradient(90deg, transparent, rgb(225 235 255 / .18), transparent); }
+
+@media (max-width: 700px) {
+  .lost { --car: min(116vw, 560px); align-items: flex-start; padding: 108px var(--gutter) calc(var(--car) * .56 + 40px); }
+  .lost__car { right: auto; left: calc(50% - var(--car) * .5); bottom: 20px; }
+  .lost__posts { left: calc(12vw - 9 * (44vw + 3px)); top: auto; bottom: calc(var(--car) * .26); height: calc(var(--car) * .42); gap: 44vw; }
+  .lost__links .button, .reply__actions .button { width: 100%; }
+  .reply__actions { width: 100%; }
+  .reply__car { width: 136%; margin-left: -18%; }
+}

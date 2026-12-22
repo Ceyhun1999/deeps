@@ -1,0 +1,123 @@
+/* Контакты. Первый экран: ночной план города, по нему идёт линия света (contacts.js).
+   Адреса нет, поэтому на карте нет улиц с названиями, только монограмма D в точке, которую ещё выбирают */
+
+
+.reach { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; min-height: 100vh; min-height: 100svh; padding: 140px var(--gutter) clamp(40px, 8vh, 88px); overflow: hidden; overflow: clip; isolation: isolate; background: var(--black); }
+.reach__map { position: absolute; inset: 0; z-index: -1; }
+.reach__map canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* свет: наклонное окно ездит по карте, внутри него яркая копия плана стоит на месте */
+.reach__lamp { position: absolute; top: -10%; bottom: -10%; left: 0; width: max(300px, 26vw); overflow: hidden; transform: translateX(-140%) skewX(-11deg); will-change: transform; -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 70%, #000 96%, transparent); }
+.reach__lamp::after { content: ""; position: absolute; top: 0; bottom: 0; right: 4%; width: 2px; background: #fff; box-shadow: 0 0 14px rgb(255 255 255 / .8), 0 0 44px 6px rgb(225 235 255 / .35); }
+.reach__lit { position: absolute; top: 10%; bottom: 10%; left: 0; width: 100vw; transform: skewX(11deg); will-change: transform; }
+/* текст читается поверх плана: слева и снизу темнее */
+.reach::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(10 10 11 / .92) 8%, rgb(10 10 11 / .55) 42%, transparent 64%), linear-gradient(0deg, var(--black) 2%, transparent 34%), linear-gradient(var(--black) 6%, transparent 24%); pointer-events: none; }
+
+.reach__pin { position: absolute; left: var(--pin-x, 70%); top: var(--pin-y, 46%); z-index: 1; display: grid; place-items: center; width: clamp(64px, 6vw, 88px); aspect-ratio: 1; margin: calc(clamp(64px, 6vw, 88px) / -2) 0 0 calc(clamp(64px, 6vw, 88px) / -2); border-radius: 50%; background: rgb(10 10 11 / .86); box-shadow: inset 0 0 0 1px rgb(211 214 218 / .55), 0 0 0 10px rgb(211 214 218 / .06), 0 0 0 26px rgb(211 214 218 / .035); }
+.reach__pin img { width: 58%; height: auto; }
+
+.reach__text { position: relative; max-width: 38rem; }
+.reach__title { margin: 0; font: 300 clamp(2.6rem, min(6.4vw, 11vh), 7.4rem)/1 var(--font-display); letter-spacing: -.045em; text-transform: uppercase; }
+/* слово DEEPS: только готовый файл логотипа, высота по прописным заголовка */
+.reach__title img { display: block; width: auto; height: .74em; margin-top: .2em; }
+.reach__lead { margin: clamp(18px, 3vh, 30px) 0 clamp(24px, 4.4vh, 44px); color: #dadde0; font-size: clamp(1.0625rem, 1.3vw, 1.375rem); }
+.reach__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.reach__place { position: relative; justify-self: end; max-width: 24rem; padding: 20px 24px 14px; border-left: 1px solid rgb(211 214 218 / .45); background: rgb(10 10 11 / .82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); } /* свет лампы проходит за подписью, текст остаётся читаемым */
+.reach__place h2 { margin: 0 0 10px; font: 300 clamp(1.15rem, 1.5vw, 1.6rem)/1.2 var(--font-display); letter-spacing: -.02em; }
+.reach__place p { margin: 0 0 8px; color: #c3c7cc; font-size: .9375rem; }
+.reach__place a { color: inherit; text-decoration: none; }
+
+/* Связь: слева сутки и часы работы, справа каналы */
+.ways { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 7vw, 128px); padding: clamp(72px, 12vh, 140px) var(--gutter); background: var(--black); }
+.hours__name { margin: 0 0 clamp(14px, 2.4vh, 24px); color: #dadde0; font: 500 clamp(1.0625rem, 1.25vw, 1.4rem)/1.3 var(--font-text); }
+.hours__time { display: flex; align-items: baseline; gap: .4em; font: 300 clamp(2.2rem, 4.1vw, 5.2rem)/1 var(--font-display); white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
+.hours__time span + span::before { content: ""; display: inline-block; width: .6em; height: 2px; margin: 0 .4em .3em 0; background: currentColor; vertical-align: middle; }
+.hours__days { margin: 14px 0 clamp(28px, 5vh, 48px); color: #a9aeb4; }
+/* сутки целиком; светится время, когда мы на связи */
+.hours__day { position: relative; height: 56px; border-bottom: 1px solid rgb(211 214 218 / .22); }
+.hours__open { position: absolute; left: calc(100% / 3); right: 0; bottom: -1px; height: 3px; background: #fff; box-shadow: 0 0 12px rgb(255 255 255 / .6); transform-origin: 0 50%; }
+.hours__day ol { position: absolute; inset: auto 0 -30px; display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; color: #8c9197; font-size: .8125rem; }
+.hours__day li { width: 0; display: flex; justify-content: center; }
+.hours__day li:first-child { justify-content: flex-start; }
+.hours__day li:last-child { justify-content: flex-end; }
+
+.channels { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgb(211 214 218 / .16); }
+.channels li { border-bottom: 1px solid rgb(211 214 218 / .16); }
+.channels a { position: relative; display: grid; grid-template-columns: 32px minmax(7.5em, auto) 1fr auto; align-items: center; gap: 8px 24px; min-height: clamp(80px, 11vh, 112px); color: var(--white); text-decoration: none; overflow: hidden; }
+.channels .brand { width: 30px; height: 30px; }
+.channels b { font: 300 clamp(1.5rem, 2.4vw, 2.6rem)/1.1 var(--font-display); letter-spacing: -.03em; }
+.channels span { color: #a9aeb4; font-size: .9375rem; }
+.channels .arrow { width: 22px; height: 13px; }
+.channels a:focus-visible { outline-offset: -2px; }
+/* наведение: по строке проходит та же наклонная полоса света */
+.channels a::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: linear-gradient(90deg, transparent, rgb(225 235 255 / .1), transparent); transform: translateX(-120%) skewX(-11deg); pointer-events: none; }
+@media (hover: hover) {
+  .channels a:hover span { color: var(--white); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .channels a:hover::before { transform: translateX(380%) skewX(-11deg); transition: transform 1s var(--ease); }
+  .channels .arrow { transition: transform .6s var(--ease); }
+  .channels a:hover .arrow { transform: translateX(6px); }
+}
+
+/* Заявка: форма слева, справа машина под лампой; край фото срезан под тем же углом */
+.ask { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); min-height: 100vh; min-height: 100svh; background: var(--black); scroll-margin-top: 0; }
+.ask:focus { outline: none; }
+/* Яндекс Карта: тёмная тема виджета, сведённая к графиту сайта. Надписи и баннер Яндекса не закрываем: этого требуют условия виджета */
+.ask__map { position: relative; grid-column: 2; min-height: 480px; clip-path: polygon(19% 0, 100% 0, 100% 100%, 0 100%); background: var(--graphite); }
+.ask__map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(1) brightness(.92) contrast(1.08); }
+.ask__form { grid-column: 1; grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 28px clamp(20px, 2.6vw, 40px); padding: clamp(72px, 12vh, 140px) 0 clamp(72px, 12vh, 140px) var(--gutter); }
+.ask__title { grid-column: 1 / -1; margin: 0; font: 300 clamp(2rem, min(4vw, 7vh), 4.8rem)/1.05 var(--font-display); letter-spacing: -.04em; text-transform: uppercase; }
+.ask__lead { grid-column: 1 / -1; margin: -10px 0 12px; color: #c3c7cc; }
+
+.field { display: grid; align-content: start; gap: 8px; }
+.field--wide { grid-column: 1 / -1; }
+.field label { color: #dadde0; font-size: .9375rem; }
+.field label small { margin-left: 6px; color: #8c9197; font-size: .8125rem; }
+.field input:not([type="checkbox"]), .field textarea {
+  width: 100%; min-height: 52px; padding: 12px 0; border: 0; border-bottom: 1px solid rgb(211 214 218 / .38); border-radius: 0;
+  color: var(--white); background: transparent; font: inherit; font-size: 1.0625rem; caret-color: #fff;
+}
+.field textarea { min-height: 96px; resize: vertical; }
+.field input:not([type="checkbox"]):focus, .field textarea:focus { outline: none; border-bottom-color: #fff; box-shadow: 0 1px 0 #fff; }
+.field__hint { margin: 0; color: #8c9197; font-size: .8125rem; }
+.field__error { margin: 0; color: #fff; font-size: .875rem; font-weight: 600; }
+.field__error:empty { display: none; }
+.field__error::before { content: "! "; }
+.field [aria-invalid="true"] { border-bottom-color: #fff !important; border-bottom-style: dashed !important; }
+.field--trap { position: absolute; left: -100vw; width: 1px; height: 1px; overflow: hidden; }
+.field--check { grid-template-columns: 22px 1fr; gap: 6px 14px; align-items: start; }
+.field--check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--silver); cursor: pointer; }
+.field--check label { margin-left: -14px; padding-left: 14px; color: #c3c7cc; cursor: pointer; } /* щелчок между галочкой и текстом тоже ставит галочку */
+.field--check a { color: var(--white); text-underline-offset: 4px; }
+.field--check .field__error { grid-column: 2; }
+.ask__end { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 8px; }
+.ask__end .button { border: 0; font-family: inherit; cursor: pointer; }
+.ask__end .button[aria-disabled="true"] { opacity: .6; cursor: progress; }
+.ask__state { max-width: 30em; margin: 0; color: #dadde0; font-size: .9375rem; }
+.ask__state a { color: var(--white); text-underline-offset: 4px; }
+
+
+/* Планшет и телефон */
+@media (max-width: 1023px) {
+  .reach { grid-template-columns: 1fr; align-content: end; gap: 36px; padding-top: 120px; }
+  .reach::before { background: linear-gradient(0deg, var(--black) 30%, rgb(10 10 11 / .7) 52%, transparent 74%), linear-gradient(var(--black) 4%, transparent 20%); }
+  .reach__place { justify-self: start; }
+  .reach__pin { --pin-x: 76%; --pin-y: 19%; }
+  .ways { grid-template-columns: 1fr; gap: 64px; }
+  .ask { grid-template-columns: 1fr; grid-template-rows: auto auto; min-height: 0; }
+  .ask__map { grid-column: 1; grid-row: 1; min-height: 0; height: min(110vw, 460px); margin-inline: var(--gutter); clip-path: none; }
+  .ask__form { grid-row: 2; padding: 40px var(--gutter) 88px; }
+}
+@media (max-width: 600px) {
+  .reach { padding-bottom: 48px; }
+  .reach__actions .button { flex: 1 1 100%; }
+  .channels a { grid-template-columns: 28px 1fr auto; gap: 4px 16px; padding-block: 18px; }
+  .channels .brand { width: 26px; height: 26px; grid-row: 1 / 3; }
+  .channels span { grid-row: 2; grid-column: 2; }
+  .channels .arrow { grid-row: 1 / 3; grid-column: 3; }
+  .ask__form { grid-template-columns: 1fr; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .reach { min-height: 560px; }
+}

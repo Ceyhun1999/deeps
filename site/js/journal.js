@@ -1,4 +1,5 @@
-// Журнал: замёрзшее стекло. Нити обогрева топят иней, за ним проступает машина.
+// Журнал: замёрзшее стекло. Блок закреплён на экране, прокрутка греет нити, иней тает и открывает машину;
+// дальше страница идёт, только когда стекло оттаяло. При прокрутке назад оно снова замерзает.
 // Курсором или пальцем можно протопить своё окошко, потом оно снова затягивается.
 // Без WebGL или скрипта остаётся обычное фото.
 (() => {
@@ -9,7 +10,8 @@
   const gl = canvas?.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
   if (!gl) return;
 
-  const TIME = 4200;                 // сколько тает иней
+  const TIME = 4200;                 // сколько тает иней, если GSAP не загрузился
+  const DONE = 0.86;                 // доля закреплённой прокрутки, к которой стекло чистое; остаток, чтобы рассмотреть
   const GW = 64, GH = 36;            // сетка тепла от руки
   const heat = new Float32Array(GW * GH), bytes = new Uint8Array(GW * GH);
 
@@ -127,13 +129,17 @@ void main() {
     draw();
   }
 
+  const scrolled = !!(window.gsap && window.ScrollTrigger);
+  let goal = 0, least = 0, moving = false;
   let melt = 0, start = 0, frame = 0, last = 0, seen = false, wet = false;
   const ease = (t) => t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
   function draw() {
     for (let i = 0; i < heat.length; i++) bytes[i] = heat[i] * 255;
     gl.activeTexture(gl.TEXTURE2);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, GW, GH, 0, gl.RED, gl.UNSIGNED_BYTE, bytes);
-    gl.uniform1f(u('uMelt'), melt);
+    // при прокрутке во второй половине тает и лёд у рамы; без неё рамка из инея остаётся
+    const rest = scrolled && !calm.matches ? Math.max(0, (melt - 0.5) / 0.5) ** 1.6 * 1.5 : 0;
+    gl.uniform1f(u('uMelt'), melt + rest);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function tick(now) {
@@ -144,6 +150,11 @@ void main() {
       melt = ease(t);
       if (t === 1) start = 0;
     }
+    if (moving) {                     // лёд мягко догоняет прокрутку, но к концу закрепления обязан растаять
+      melt += (goal - melt) * (1 - Math.exp(-dt / 130));
+      if (Math.abs(goal - melt) < 0.0006) { melt = goal; moving = false; }
+      melt = Math.max(melt, least);
+    }
     if (wet) {                        // стекло снова затягивает
       let top = 0;
       const k = Math.exp(-dt / 2600);
@@ -151,7 +162,7 @@ void main() {
       wet = top > 0;
     }
     draw();
-    frame = seen && (start || wet) ? requestAnimationFrame(tick) : 0;
+    frame = seen && (start || wet || moving) ? requestAnimationFrame(tick) : 0;
   }
   const wake = () => { if (!frame && ready) { last = performance.now(); frame = requestAnimationFrame(tick); } };
 
@@ -159,9 +170,28 @@ void main() {
   const begin = () => {
     if (begun || !seen || !ready) return;
     begun = true;
-    if (calm.matches) { melt = 1; draw(); } else { start = performance.now(); wake(); }
-    root.classList.add('is-melting');
+    if (calm.matches) { melt = 1; draw(); } else if (scrolled) wake(); else { start = performance.now(); wake(); }
   };
+  if (scrolled) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      const follow = (st) => {
+        goal = Math.min(1, st.progress / DONE);
+        least = Math.max(0, (st.progress - 0.7) / (DONE - 0.7));
+        least = Math.min(1, least);
+        moving = true;
+        wake();
+      };
+      ScrollTrigger.create({
+        trigger: root, pin: true, end: () => `+=${innerHeight * 1.6}`, invalidateOnRefresh: true,
+        start: () => (root.offsetHeight > innerHeight + 2 ? 'bottom bottom' : 'top top'), // высокий блок сначала показываем целиком
+        onUpdate: follow, onRefresh: follow,
+        onLeave: () => { melt = goal = 1; moving = false; if (ready) draw(); },
+      });
+      return () => { melt = goal = 1; moving = false; if (ready) draw(); };
+    });
+  }
+
   // иней грузится заранее, за экран до блока
   new IntersectionObserver((list, self) => {
     if (!list[0].isIntersecting) return;
@@ -174,7 +204,7 @@ void main() {
   new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
     if (e.intersectionRatio >= 0.4) begin();
-    if (seen && (start || wet)) wake();
+    if (seen && (start || wet || moving)) wake();
   }, { threshold: [0, 0.4] }).observe(root);
 
   // тепло руки
