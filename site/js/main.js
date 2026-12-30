@@ -2,7 +2,8 @@
 (() => {
   const nav = document.querySelector('.nav');
   const menu = document.querySelector('.header__menu');
-  const services = nav.querySelector('button.nav__link');
+  // «Услуги» — ссылка на общую страницу услуг, стрелка рядом раскрывает список услуг
+  const services = nav.querySelector('.nav__toggle');
   const setOpen = (button, open) => button.setAttribute('aria-expanded', String(open));
   const isOpen = (button) => button.getAttribute('aria-expanded') === 'true';
   // открытое меню: значок становится крестиком, кнопка называется «Закрыть меню»

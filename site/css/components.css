@@ -117,6 +117,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round
 }
 .nav small { color: #a7acb2; font-size: .6875rem; text-transform: none; }
 .chevron { width: 10px; height: 10px; }
+.nav__group { display: flex; align-items: center; }
+.nav__toggle { justify-content: center; width: 24px; margin-left: 2px; }
 .nav__link[aria-expanded="true"] .chevron { transform: rotate(180deg); }
 .nav__services a, .nav__soon { color: #a0a5ab; text-decoration: none; }
 .nav__shot, .nav__photo { display: block; overflow: hidden; }
@@ -276,6 +278,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round
   .nav__list { display: block; }
   .nav__link { min-height: 48px; font-size: 1.0625rem; text-transform: none; }
   .nav__sub { display: none; padding: 4px 0 14px; }
+  .nav__group { flex-wrap: wrap; }
+  .nav__toggle { width: 48px; height: 48px; margin-left: 4px; }
+  .nav__toggle .chevron { width: 14px; height: 14px; }
+  .nav__group .nav__sub { flex-basis: 100%; }
   .nav__services a, .nav__soon { display: flex; align-items: center; gap: 20px; padding: 7px 0 7px 6px; color: #e3e5e8; }
   .nav__shot { flex: none; width: 92px; height: 58px; background: #101113; transform: skewX(-11deg); }
   .nav__photo { height: 100%; margin-inline: -7px; transform: skewX(11deg); }
@@ -947,6 +953,31 @@ html.is-booking { overflow: hidden; }
 .book .iti__dial-code { color: #9ea3a9; }
 .book .iti__no-results { color: #c3c7cc; }
 .book .iti--fullscreen-popup.iti--detached-country-selector { background: rgb(5 5 6 / .86); }
+/* Согласие и кнопка всегда внизу экрана; квадратик отделён от текста */
+.book__form { display: flex; flex-direction: column; min-height: 100%; }
+.book .field--check { margin-top: auto; }
+/* Компьютер: окно тоже помещается в один экран (от 1280×720) */
+@media (min-width: 601px) {
+  .book__form { gap: 16px; padding: 28px clamp(24px, 4vw, 48px) 24px; }
+  .book__close { top: 18px; }
+  .book__title { display: flex; align-items: center; min-height: 48px; padding-right: 56px; font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
+  .book__lead { margin-top: -6px; font-size: .9375rem; line-height: 1.45; }
+  .book .field { gap: 2px; }
+  .book .field--check { gap: 4px 14px; }
+  .book .field input:not([type="checkbox"]) { min-height: 46px; padding: 8px 0; }
+  .book__services legend { margin-bottom: 8px; }
+  .book__choice { gap: 6px; }
+  .book__choice span { min-height: 40px; padding: 0 14px; }
+  .book .field--check label { font-size: .875rem; line-height: 1.45; }
+  .book__end { margin-top: 0; }
+}
+@media (min-width: 601px) and (max-height: 780px) {
+  .book__form { gap: 10px; padding-top: 18px; padding-bottom: 16px; }
+  .book__close { top: 8px; }
+  .book .field input:not([type="checkbox"]) { min-height: 40px; padding: 6px 0; }
+  .book__choice span { min-height: 36px; }
+  .book .field__error { font-size: .8125rem; }
+}
 /* Телефон: окно целиком в один экран, без прокрутки */
 @media (max-width: 600px) {
   .book__panel { width: 100%; box-shadow: none; }
@@ -956,6 +987,7 @@ html.is-booking { overflow: hidden; }
   .book__title { display: flex; align-items: center; min-height: 48px; padding-right: 52px; font-size: 1.3rem; }
   .book__lead { margin-top: -8px; font-size: .875rem; line-height: 1.4; }
   .book .field { gap: 2px; }
+  .book .field--check { gap: 4px 14px; }
   .book .field label, .book legend { font-size: .875rem; }
   .book .field input:not([type="checkbox"]) { min-height: 44px; padding: 8px 0; font-size: 1rem; }
   .book .iti__selected-dial-code { font-size: 1rem; }

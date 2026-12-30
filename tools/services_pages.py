@@ -6,7 +6,7 @@
 и комплекса предварительный: сверить с DEEPS перед запуском."""
 from layout import ARROW, SITE, crumbs, nb, page
 
-V = 4  # поднять после правки service-page.css/js
+V = 11  # поднять после правки service-page.css/js
 CHAT = '<svg class="chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>'
 
 # Схема автомобиля сбоку, нос слева. Каждая зона отдельным слоем, чтобы её можно было зажечь
@@ -88,6 +88,9 @@ ARTICLES = {  # статьи журнала: заголовок и катего�
     'headlights': ('Почему мутнеют фары', 'Советы'), 'leather': ('Кожа в&nbsp;салоне: чем чистить и&nbsp;чего избегать', 'Уход'),
     'wheel': ('Руль, селектор, кнопки: что чистят реже всего', 'Советы'), 'night': ('Как подготовить машину к&nbsp;ночной дороге', 'Советы'),
     'trip': ('Готовим машину к&nbsp;дальней дороге', 'Советы'),
+    'gauges': ('От&nbsp;стрелок к&nbsp;экранам: как менялась панель приборов', 'Технологии'),
+    'silhouette': ('Силуэт: почему классику узнают с&nbsp;первого взгляда', 'Автокультура'),
+    'van': ('Фургон, который стал символом путешествий', 'Автокультура'),
 }
 
 def buttons(k):
@@ -99,7 +102,7 @@ def hero(k, s):
     pic, pos = s['photo']
     return f'''    <section class="sv-hero" aria-labelledby="sv-title">
       <div class="sv-hero__text">
-        {crumbs(('Главная', './'), ('Услуги', './#services'), (s['name'], None))}
+        {crumbs(('Главная', './'), ('Услуги', 'services.html'), (s['name'], None))}
         <h1 class="sv-hero__title" id="sv-title">{s['title']}</h1>
         <p class="sv-hero__lead">{s['lead']}</p>
         {buttons(k)}
@@ -166,10 +169,19 @@ def complex_extra():
 '''
 
 def reading(s):
-    li = ''.join(f'<li><a href="journal/{a}.html"><span class="sv-read__pic"><img src="assets/journal-{a}.webp?v=11" width="1600" height="1000" alt="" loading="lazy"></span><small>{ARTICLES[a][1]}</small><span class="sv-read__name">{ARTICLES[a][0]}</span></a></li>' for a in s['read'])
+    # слайдер: сначала статьи по этой услуге, затем остальные статьи журнала
+    order = s['read'] + [a for a in ARTICLES if a not in s['read']]
+    li = ''.join(f'<li class="sv-read__item"><a href="journal/{a}.html" draggable="false"><span class="sv-read__pic"><img src="assets/journal-{a}.webp?v=13" width="1600" height="1000" alt="" loading="lazy" draggable="false"></span><small>{ARTICLES[a][1]}</small><span class="sv-read__name">{ARTICLES[a][0]}</span></a></li>' for a in order)
     return f'''    <section class="sv-read" aria-labelledby="read-title">
-      <h2 class="sv-h2" id="read-title">Почитать в&nbsp;журнале</h2>
-      <ul>{li}</ul>
+      <div class="sv-read__top">
+        <h2 class="sv-h2" id="read-title">Почитать в&nbsp;журнале</h2>
+        <div class="sv-read__nav" hidden>
+          <p class="sv-read__count" aria-live="polite"></p>
+          <button class="icon-button" type="button" data-move="-1" aria-label="Предыдущие статьи"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-5 5 5 5"/></svg></button>
+          <button class="icon-button" type="button" data-move="1" aria-label="Следующие статьи"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>
+        </div>
+      </div>
+      <div class="sv-read__view"><ul class="sv-read__track" role="list">{li}</ul></div>
     </section>
 '''
 
@@ -193,6 +205,47 @@ for k, s in SERVICES.items():
     else: main += includes(k, s, 'Что входит в&nbsp;комплекс' if k == 'complex' else 'Что входит')
     if k == 'complex': main += complex_extra()
     main += steps(k, s) + reading(s) + others(k)
-    html = page(f'{s["menu"]} — DEEPS', s['meta'], main, [f'service-page.css?v={V}'], [f'service-page.js?v={V}'], 'page-service', None, up='../')
+    html = page(f'{s["menu"]} — DEEPS', s['meta'], main, [f'service-page.css?v={V}'], [f'service-page.js?v={V}'], 'page-service', ('services.html', 'true'), up='../')
     (out / f'{k}.html').write_text(html)
-print('Готово: страницы услуг', ', '.join(SERVICES))
+
+# ---------- Общая страница: все услуги сеткой разной ширины ----------
+CARDS = [  # ключ, текст, снимок
+    ('wash', 'Бережная очистка кузова и&nbsp;внимание к&nbsp;деталям.', 'service-wash'),
+    ('polish', 'Начинаем с&nbsp;осмотра покрытия: результат зависит от&nbsp;состояния автомобиля.', 'service-polish'),
+    ('interior', 'Чистка и&nbsp;уход за&nbsp;материалами салона.', 'service-interior'),
+    ('complex', 'Мойка, полировка и&nbsp;уход за&nbsp;салоном за&nbsp;один визит. Состав согласуем заранее.', 'service-complex'),
+]
+SIZE = {'menu': (1557, 865), 'service': (1122, 1402), 'slide': (1800, 828)}
+def pic(name, pos='center'):
+    w, h = SIZE[name.split('-')[0]]
+    return (f'<span class="svl__pic"><img src="assets/{name}.webp?v=3" width="{w}" height="{h}" alt="" loading="lazy" style="object-position:{pos}"></span>'
+            '<span class="svl__beam" aria-hidden="true"></span>')
+def card(k, text, name):
+    return (f'<li class="svl__item"><a class="svl__card" href="services/{k}.html">{pic(name)}'
+            f'<span class="svl__body"><h2 class="svl__name">{SERVICES[k]["name"]}</h2><span class="svl__text">{text}</span>'
+            f'<span class="svl__more">Подробнее{ARROW}</span></span></a></li>')
+grid = ''.join(card(*c) for c in CARDS)
+grid += ('<li class="svl__item svl__item--soon"><div class="svl__card">' + pic('service-styling') +
+         '<span class="svl__body"><h2 class="svl__name">Стайлинг <small>Скоро</small></h2><span class="svl__text">Индивидуальные решения для&nbsp;внешнего вида автомобиля.</span></span></div></li>')
+grid += ('<li class="svl__item svl__item--own"><a class="svl__card" href="contacts.html#request" data-book="unsure" data-book-mode="request">' + pic('slide-atelier', '30% center') +
+         '<span class="svl__body"><h2 class="svl__name">Под ваш запрос</h2><span class="svl__text">Не&nbsp;нашли нужное в&nbsp;списке? Опишите задачу, и&nbsp;мы обсудим индивидуальную работу для&nbsp;вашего автомобиля.</span>'
+         f'<span class="svl__more">Обсудить задачу{ARROW}</span></span></a></li>')
+listing = f"""<main>
+    <section class="svl" aria-labelledby="svl-title">
+      <div class="svl__head">
+        {crumbs(('Главная', './'), ('Услуги', None))}
+        <h1 class="svl__title" id="svl-title">Услуги</h1>
+        <div class="svl__lead">
+          <p>Уход за&nbsp;кузовом и&nbsp;салоном для&nbsp;автомобилей любых марок и&nbsp;классов. Работаем ежедневно с&nbsp;08:00 до&nbsp;00:00.</p>
+          <p class="svl__price">Стоимость называем после осмотра или&nbsp;консультации.</p>
+        </div>
+      </div>
+      <ul class="svl__grid" role="list">{grid}</ul>
+      <div class="svl__ask">
+        <p><strong>Не знаете, что выбрать?</strong> Расскажите о&nbsp;машине, и&nbsp;мы подскажем, с&nbsp;чего начать.</p>
+        <a class="button button--line" href="contacts.html#request" data-book="unsure" data-book-mode="consult">{CHAT}<span>Получить консультацию</span></a>
+      </div>
+    </section>
+"""
+(SITE / 'services.html').write_text(page('Услуги — DEEPS', 'Услуги DEEPS: мойка, полировка кузова, уход за салоном и комплексный детейлинг. Стоимость после осмотра или консультации.', listing, [f'service-page.css?v={V}'], [], 'page-service page-services', ('services.html', 'page')))
+print('Готово: страницы услуг', ', '.join(SERVICES), 'и общая страница services.html')
