@@ -39,3 +39,5 @@
   .crew__name { margin-top: 12px; }
   .crew__role { font-size: .875rem; }
 }
+/* Телефон: под последними фото вдвое меньше пустоты до подвала */
+@media (max-width: 600px) { .crew { padding-bottom: 61px; } }
