@@ -2,7 +2,7 @@
 """Собирает страницы клуба и магазина. Запуск из корня проекта: python3 tools/pages.py"""
 from layout import ARROW, SITE, crumbs, nb, page
 
-V = 28  # поднять после правки club.css/js и store.css/js
+V = 29  # поднять после правки club.css/js и store.css/js
 TG = '<svg class="brand" aria-hidden="true"><use href="#i-telegram"/></svg>'
 DOWN = '<svg class="arrow arrow--down" viewBox="0 0 12 20" aria-hidden="true"><path d="M6 0v18M1 13l5 5 5-5"/></svg>'
 MARK = '<img src="assets/deeps-wordmark.webp?v=2" width="1400" height="187" alt="DEEPS" translate="no">'

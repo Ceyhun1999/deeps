@@ -82,4 +82,5 @@
 @media (max-width: 600px) {
   .meet { padding-bottom: 32px; }
   .perks { padding-top: 64px; }
+  .soon { padding-bottom: 57px; } /* до подвала вдвое меньше пустоты */
 }
