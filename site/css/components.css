@@ -980,7 +980,8 @@ html.is-booking { overflow: hidden; }
 }
 /* Телефон: окно целиком в один экран, без прокрутки */
 @media (max-width: 600px) {
-  .book__panel { width: 100%; box-shadow: none; }
+  /* без бокового сдвига: окно на всю ширину не должно выходить за край экрана */
+  .book__panel { width: 100%; box-shadow: none; transform: translateY(16px); }
   .book__form { padding: 14px var(--gutter) 20px; gap: 14px; }
   .book__beam { display: none; }
   .book__close { top: 6px; right: 4px; }
