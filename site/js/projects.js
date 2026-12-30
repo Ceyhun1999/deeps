@@ -56,7 +56,9 @@
   let driven = false, want = START, shift = 0;
   if (window.gsap && window.ScrollTrigger) {
     // на телефоне (до 600px) блок не закрепляется: сравнение двигают пальцем, без пустого экрана вокруг кадра
-    gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 601px)', () => {
+    // компьютер: блок закреплён, пока свет проходит по машине; телефон: без закрепления, свет идёт, пока кадр проезжает экран
+    gsap.matchMedia().add({ go: '(prefers-reduced-motion: no-preference) and (min-height: 480px)', narrow: '(max-width: 600px)' }, ({ conditions: { go, narrow } }) => {
+      if (!go) return;
       driven = true;
       root.classList.add('is-driven');
       const path = { at: START };
@@ -64,7 +66,9 @@
       draw();
       let was = 0;
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: root, pin: true, refreshPriority: 1, start: 'top top', end: () => `+=${innerHeight * 1.5}`, scrub: deepsScroll.scrub(0.5), invalidateOnRefresh: true },
+        scrollTrigger: narrow
+          ? { trigger: photo, refreshPriority: 1, start: 'top 80%', end: 'bottom 30%', scrub: deepsScroll.scrub(0.5), invalidateOnRefresh: true }
+          : { trigger: root, pin: true, refreshPriority: 1, start: 'top top', end: () => `+=${innerHeight * 1.5}`, scrub: deepsScroll.scrub(0.5), invalidateOnRefresh: true },
       });
       tl.to(path, {
         at: MIN, duration: 1.25, ease: 'sine.inOut',

@@ -300,7 +300,8 @@
     window.addEventListener('resize', () => { if (mobile) put(-i * stepW(), false); });
     return {
       at: () => i, go, plan,
-      on() { i = 0; put(0, false); count.textContent = `1 / ${n}`; plan(); },
+      // все фото ленты грузим сразу: иначе карточка въезжает пустой и фото вспыхивает
+      on() { i = 0; cards.forEach((c) => { const im = c.querySelector('img'); if (im) im.loading = 'eager'; }); put(0, false); count.textContent = `1 / ${n}`; plan(); },
       off() { halt(); track.removeAttribute('style'); },
     };
   })();
