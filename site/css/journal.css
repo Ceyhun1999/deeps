@@ -158,4 +158,6 @@
 @media (max-width: 600px) {
   .cover { padding-bottom: 24px; }
   .notes { padding-top: 72px; }
+  /* до подвала вдвое меньше пустоты: подвал и так начинается с воздуха над «Свяжитесь с нами» */
+  .notes, .read { padding-bottom: 61px; }
 }

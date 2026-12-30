@@ -9,7 +9,7 @@ from layout import ARROW, SITE, crumbs, nb, page
 from journal_common import COMMON, FAQ
 
 CATS = ['Детейлинг', 'Уход', 'Технологии', 'Автокультура', 'Советы']
-V = 13  # поднять после правки css/js/обложек журнала
+V = 14  # поднять после правки css/js/обложек журнала
 SHARED_TEXT = True  # True: во всех статьях общий текст, страницы закрыты от индексации (иначе это дубли).
                     # False: у каждой статьи свой текст из journal_texts.py, страницы открыты поисковикам
 SITE_URL = ''       # адрес сайта, например https://example.ru: включает canonical, картинку для соцсетей и разметку Article
