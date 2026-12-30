@@ -238,4 +238,6 @@
   .svl__grid { grid-template-columns: minmax(0, 1fr); }
   .svl__ask .button { width: 100%; }
   .svl__ask .button > .chat { order: 2; }
+  /* до подвала вдвое меньше пустоты, как в журнале и клубе */
+  .page-service main > :last-child { padding-bottom: 57px; }
 }

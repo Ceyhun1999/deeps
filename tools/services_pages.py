@@ -6,7 +6,7 @@
 и комплекса предварительный: сверить с DEEPS перед запуском."""
 from layout import ARROW, SITE, crumbs, nb, page
 
-V = 11  # поднять после правки service-page.css/js
+V = 12  # поднять после правки service-page.css/js
 CHAT = '<svg class="chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>'
 
 # Схема автомобиля сбоку, нос слева. Каждая зона отдельным слоем, чтобы её можно было зажечь
