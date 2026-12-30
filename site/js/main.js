@@ -5,7 +5,8 @@
   const services = nav.querySelector('button.nav__link');
   const setOpen = (button, open) => button.setAttribute('aria-expanded', String(open));
   const isOpen = (button) => button.getAttribute('aria-expanded') === 'true';
-  const setMenu = (open) => { setOpen(menu, open); nav.classList.toggle('is-open', open); };
+  // открытое меню: значок становится крестиком, кнопка называется «Закрыть меню»
+  const setMenu = (open) => { setOpen(menu, open); menu.setAttribute('aria-label', open ? 'Закрыть меню' : 'Меню'); nav.classList.toggle('is-open', open); };
 
   menu.addEventListener('click', () => setMenu(!isOpen(menu)));
   document.addEventListener('click', (e) => {

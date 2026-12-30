@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { color-scheme: dark; background: var(--black); -webkit-text-size-adjust: 100%; }
+html { color-scheme: dark; background: var(--black); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: rgb(211 214 218 / .12); }
 body {
   margin: 0;
   color: var(--white);
@@ -13,3 +13,6 @@ img, canvas { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Лёгкий режим (js/perf.js): устройство не тянет анимации. Размытие фона самое тяжёлое, у этих подложек и так плотный фон. */
+.is-lite *, .is-lite *::before, .is-lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

@@ -1,67 +1,85 @@
-/* DEEPS CLUB. Ночная стоянка: три машины и пустое место. Прокрутка выводит четвёртую из темноты, остальные мигают ей (club-page.js) */
-.meet { --u: min(1vw, 1.46vh); position: relative; min-height: 100vh; min-height: 100svh; padding: 124px var(--gutter) calc(var(--u) * 25 + 9vh); overflow: hidden; overflow: clip; isolation: isolate; background: var(--black); }
-.meet__scene { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 58%, rgb(38 41 46 / .75) 76%, rgb(20 22 25 / .7) 90%, var(--black)); }
-.meet__row { position: absolute; left: calc(50% - var(--u) * 50); bottom: 5vh; width: calc(var(--u) * 100); height: calc(var(--u) * 25); }
-/* у всех машин один кадр и масштаб; пол на 84.9% высоты, ниже отражение */
-.meet__car { --w: 26; position: absolute; left: calc(var(--u) * var(--x)); bottom: calc(var(--u) * (var(--b, 0) - var(--w) * .1704)); width: calc(var(--u) * var(--w)); padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; transform-origin: 50% 84.9%; will-change: transform; }
-.meet__car > img { display: block; width: 100%; height: auto; }
-.meet__car--1 { --x: -.9; }
-.meet__you { --x: 24; }
-.meet__car--3 { --x: 48.9; }
-.meet__car--4 { --x: 74.4; }
-.meet__car .meet__beam { position: absolute; inset: 0; height: 100%; opacity: .3; pointer-events: none; will-change: opacity; }
-/* область нажатия и наведения: сам кузов, а не весь кадр */
-.meet__car::after { content: ""; position: absolute; inset: 24% 6% 16%; pointer-events: auto; }
-/* разметка свободного места */
-.meet__slot { position: absolute; left: calc(var(--u) * 24.6); bottom: calc(var(--u) * -3.4); width: calc(var(--u) * 24.6); height: calc(var(--u) * 9); }
-.meet__slot i { position: absolute; bottom: 0; width: 3px; height: 100%; background: linear-gradient(rgb(225 235 255 / .15), #fff); box-shadow: 0 0 16px 1px rgb(225 235 255 / .5); transform-origin: 50% 100%; }
-.meet__slot i:first-child { left: 0; transform: skewX(-24deg); }
-.meet__slot i:last-child { right: 0; transform: skewX(24deg); }
-.meet__text { position: relative; width: min(100%, 66rem); }
-.meet__title { margin: 0; font: 300 clamp(2rem, min(4.4vw, 7.6vh), 5.2rem)/1.05 var(--font-display); letter-spacing: -.045em; overflow-wrap: break-word; }
-.meet__words > * { min-width: 0; }
-.meet__words p { max-width: 31em; margin: clamp(14px, 2.2vh, 22px) 0 clamp(20px, 3.2vh, 32px); color: #dadde0; font-size: 1.125rem; }
-/* со сценой оба текста стоят на одном месте и сменяют друг друга */
-.is-live .meet__words { display: grid; }
-.is-live .meet__words > * { grid-area: 1 / 1; }
-.meet__title { max-width: 12em; }
-.is-live .meet__second { visibility: hidden; opacity: 0; }
+/* DEEPS CLUB. Первый экран: ночная парковка, при входе у Audi загораются фары (club-page.js).
+   Ниже: что даёт клуб (есть сейчас и скоро), что готовим (слайды) и приглашение в Telegram. */
+.page-club main { background: var(--black); }
 
-/* Что даёт клуб: горящая метка у того, что есть сразу, погашенная у того, что впереди */
-.perks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px clamp(40px, 8vw, 150px); padding: clamp(72px, 13vh, 150px) var(--gutter); background: var(--black); }
-.perks__group h2 { margin: 0 0 clamp(16px, 3vh, 30px); font: 500 clamp(1.0625rem, 1.25vw, 1.4rem)/1.3 var(--font-text); }
-.perks ul { margin: 0; padding: 0; list-style: none; }
-.perks__row { position: relative; padding: clamp(18px, 3vh, 30px) 0 clamp(18px, 3vh, 30px) 34px; border-top: 1px solid rgb(211 214 218 / .16); }
-.perks__row i { position: absolute; left: 6px; top: clamp(24px, 3.7vh, 38px); width: 4px; height: clamp(26px, 2.6vw, 42px); background: #4a4f55; transform: skewX(-11deg); }
-.perks__row i::after { content: ""; position: absolute; inset: 0; background: #fff; box-shadow: 0 0 18px 2px rgb(225 235 255 / .65); opacity: 0; }
-.is-now i::after { opacity: 1; }
-.perks__row h3 { margin: 0; font: 300 clamp(1.45rem, 2.6vw, 3rem)/1.15 var(--font-display); letter-spacing: -.035em; }
-.perks__row p { margin: 8px 0 0; color: #b9bec4; }
-.is-soon h3 { color: #a4a9af; }
+/* ---------- Первый экран ---------- */
+.meet { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; padding: 124px var(--gutter) clamp(40px, 8vh, 96px); overflow: hidden; overflow: clip; }
+.meet__photo { position: absolute; inset: 0 0 0 22%; -webkit-mask: linear-gradient(90deg, transparent, #000 14%); mask: linear-gradient(90deg, transparent, #000 14%); }
+.meet__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; transform-origin: 50% 60%; }
+/* низ кадра темнеет под текстом, иначе белая кнопка и текст спорят с полом */
+.meet__photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(10 10 11 / .55), transparent 26%, transparent 60%, rgb(10 10 11 / .85)); }
+.meet .crumbs, .meet__title, .meet__text { position: relative; }
+.meet__text { margin-top: auto; max-width: 30rem; padding-top: 40px; }
+.meet__title { max-width: 10em; margin: clamp(24px, 5vh, 56px) 0 0; font: 300 clamp(2.2rem, min(5.6vw, 9.4vh), 6.4rem)/1.02 var(--font-display); letter-spacing: -.05em; text-wrap: balance; }
+.meet__text p { margin: 0 0 clamp(22px, 3.4vh, 34px); color: #dadde0; font-size: 1.125rem; text-wrap: pretty; }
+
+/* ---------- Что даёт клуб ---------- */
+.perks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(32px, 5vw, 96px); padding: clamp(80px, 14vh, 160px) var(--gutter) clamp(64px, 10vh, 120px); }
+.perks__title { grid-column: 1 / -1; margin: 0 0 clamp(36px, 6vh, 72px); font: 300 clamp(1.9rem, 3.6vw, 3.6rem)/1.08 var(--font-display); letter-spacing: -.045em; }
+.perks__when { margin: 0 0 22px; padding-bottom: 14px; border-bottom: 1px solid rgb(211 214 218 / .22); color: var(--white); font-weight: 500; }
+.perks__group--soon .perks__when { color: #9a9fa5; border-bottom-style: dashed; }
+.perks ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(16px, 2vw, 32px); margin: 0; padding: 0; list-style: none; }
+.perk svg { width: 34px; height: 34px; stroke-width: 1.2; }
+.perk h3 { margin: 18px 0 8px; font: 300 clamp(1.05rem, 1.35vw, 1.4rem)/1.2 var(--font-display); letter-spacing: -.03em; }
+.perk p { margin: 0; color: #b9bec4; font-size: .9375rem; text-wrap: pretty; }
+/* то, чего ещё нет, нарисовано пунктиром и приглушено */
+.perk:not(.is-now) { color: #9a9fa5; }
+.perk:not(.is-now) svg { stroke-dasharray: 2.2 2.6; }
+.perk:not(.is-now) p { color: #868b91; }
+
+/* ---------- Что готовим: слайды ---------- */
+.soon { padding: 0 var(--gutter) clamp(80px, 14vh, 160px); }
+.soon__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: clamp(24px, 4vh, 40px); }
+.soon__title { margin: 0; font: 300 clamp(1.9rem, 3.6vw, 3.6rem)/1.08 var(--font-display); letter-spacing: -.045em; }
+.soon__nav { display: flex; align-items: center; gap: 10px; }
+.soon__count { margin: 0 14px 0 0; font: 300 1.125rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.soon__nav .icon-button { border: 1px solid rgb(211 214 218 / .4); border-radius: 50%; }
+/* лента карточек: текущая яркая, соседние приглушены; по кругу её замыкают копии (club-page.js) */
+.soon { overflow: hidden; overflow: clip; }
+.soon__view { margin-right: calc(var(--gutter) * -1); overflow: hidden; touch-action: pan-y; }
+.soon__track { --w: clamp(300px, 40vw, 640px); display: flex; gap: clamp(16px, 2vw, 28px); margin: 0; padding: 0; list-style: none; transition: transform .8s var(--ease); }
+.soon__track.is-jump { transition: none; }
+.soon__card { flex: 0 0 var(--w); opacity: .42; transition: opacity .6s var(--ease); cursor: pointer; }
+.soon__card.is-current { opacity: 1; cursor: auto; }
+.soon__pic { aspect-ratio: 4 / 3; overflow: hidden; background: var(--graphite); }
+.soon__pic img { width: 100%; height: 100%; object-fit: cover; }
+.soon__card h3 { margin: clamp(18px, 2.4vh, 26px) 0 10px; font: 300 clamp(1.35rem, 2vw, 2.1rem)/1.12 var(--font-display); letter-spacing: -.04em; }
+.soon__card p { max-width: 28em; margin: 0; color: #b9bec4; text-wrap: pretty; }
 @media (prefers-reduced-motion: no-preference) {
-  .perks.is-dark .perks__row i::after { opacity: 0; }
-  .perks__row.is-lit i::after { animation: perk-on .9s both; }
-  .is-soon.is-lit i::after { animation: perk-try 1.1s both; }
+  .soon__pic img { transform: scale(1.06); transition: transform 1.2s var(--ease); }
+  .soon__card.is-current .soon__pic img { transform: none; }
 }
-@keyframes perk-on { 0%, 34% { opacity: 0; } 14%, 24%, 52%, 100% { opacity: 1; } }
-@keyframes perk-try { 0%, 40%, 100% { opacity: 0; } 18%, 28% { opacity: .55; } 58% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .soon__track { transition-duration: .01ms; } }
+@media (max-width: 1023px) { .soon__track { --w: min(64vw, 520px); } }
+@media (max-width: 640px) { .soon__track { --w: 80vw; } }
 
-@media (max-width: 860px) { .perks { grid-template-columns: minmax(0, 1fr); } }
-/* вертикальный экран: машины в два ряда */
+/* ---------- Планшет и телефон ---------- */
+@media (max-width: 1100px) {
+  .perks { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .perks__title { margin-bottom: 0; }
+}
 @media (max-width: 1023px) and (orientation: portrait) {
-  .meet { --u: min(1vw, .56vh); padding: 108px var(--gutter) calc(var(--u) * 86 + 4vh); }
-  .meet__row { bottom: 5vh; height: calc(var(--u) * 84); }
-  .meet__car { --w: 51; }
-  .meet__car--1 { --x: -1.2; --b: 35; }
-  .meet__car--4 { --x: 49.8; --b: 37; }
-  .meet__you { --x: -1; --b: 0; z-index: 1; }
-  .meet__car--3 { --x: 49.8; --b: 0; z-index: 1; }
-  .meet__slot { left: calc(var(--u) * 1); bottom: calc(var(--u) * -4); width: calc(var(--u) * 47); height: calc(var(--u) * 15); }
-  .meet__text { width: auto; max-width: 40rem; }
+  .meet { min-height: 0; padding-top: 104px; }
+  .meet .crumbs { order: -1; }
+  /* кадр целиком над текстом: машина не режется по бокам */
+  .meet__photo { position: relative; inset: auto; -webkit-mask: none; mask: none; aspect-ratio: 1.25; margin: 20px calc(var(--gutter) * -1) 0; }
+  .meet__photo img { object-position: 50% 58%; }
+  .meet__photo::after { background: linear-gradient(180deg, rgb(10 10 11 / .5), transparent 30%, transparent 62%, var(--black)); }
+  .meet__title { margin-top: 0; }
+  .meet__text { margin-top: 0; padding-top: 18px; }
 }
-@media (max-width: 600px) { .meet__title { font-size: clamp(1.5rem, 7.5vw, 2.1rem); } .meet .button { width: 100%; } .meet__words p { font-size: 1.0625rem; } }
+@media (max-width: 640px) {
+  .meet__title { font-size: min(7.4vw, 2.6rem); } /* «единомышленников» в одну строку и на 320px */
+  .meet__text p { font-size: 1.0625rem; }
+  .meet .button { width: 100%; }
+  .perks ul { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .perk { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 18px; padding: 16px 0; }
+  .perk svg { grid-row: 1 / 3; }
+  .perk h3 { margin: 4px 0 6px; }
+}
 
-/* низкие ноутбуки: машины чуть меньше, чтобы крыша не касалась кнопки */
-@media (max-height: 760px) and (min-aspect-ratio: 1/1) {
-  .meet { --u: min(1vw, 1.25vh); padding-top: 100px; }
+/* Телефон: после первого экрана отступ как на странице «О нас», около 100px */
+@media (max-width: 600px) {
+  .meet { padding-bottom: 32px; }
+  .perks { padding-top: 64px; }
 }

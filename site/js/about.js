@@ -12,7 +12,10 @@
   // в высотах экрана: дорога до услуг, шаг между услугами, пауза на последней
   const LEAD = 4, STEP = 0.7, REST = 0.3, TAIL = STEP * (deepsServices.count - 1) + REST;
 
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 480px)', () => {
+  // на телефоне услуги обычный слайдер (services.js), прокрутка их не листает: сцена заканчивается, как только открылось окно
+  gsap.matchMedia().add({ go: '(prefers-reduced-motion: no-preference) and (min-height: 480px)', narrow: '(max-width: 600px)' }, (ctx) => {
+    if (!ctx.conditions.go) return;
+    const narrow = ctx.conditions.narrow, tail = narrow ? REST : TAIL;
     passage.classList.add('is-passage');
     const off = new AbortController();
     const on = (el, type, fn) => el.addEventListener(type, fn, { signal: off.signal });
@@ -150,7 +153,7 @@
     tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: passage, pin: true, refreshPriority: 2, start: 'top top', end: () => `+=${innerHeight * (LEAD + TAIL)}`,
+        trigger: passage, pin: true, refreshPriority: 2, start: 'top top', end: () => `+=${innerHeight * (LEAD + tail)}`,
         scrub: deepsScroll.scrub(0.5), invalidateOnRefresh: true, onRefreshInit: aim, onRefresh: () => { render(); check(); }, onScrubComplete: () => check(),
       },
     });
@@ -192,9 +195,12 @@
 
     // 4. Прокрутка ведёт по услугам; проекты появляются, когда открыта последняя
     const screen = tl.duration() / LEAD, last = deepsServices.count - 1, list = { k: 0 };
-    deepsServices.start((id) => deepsScroll.glide(Math.ceil(tl.scrollTrigger.start + innerHeight * (LEAD + id * STEP))));
-    tl.to(list, { k: last, duration: last * STEP * screen, onUpdate: () => deepsServices.scrub(list.k) })
-      .to({}, { duration: REST * screen });
+    if (narrow) tl.to({}, { duration: REST * screen });
+    else {
+      deepsServices.start((id) => deepsScroll.glide(Math.ceil(tl.scrollTrigger.start + innerHeight * (LEAD + id * STEP))));
+      tl.to(list, { k: last, duration: last * STEP * screen, onUpdate: () => deepsServices.scrub(list.k) })
+        .to({}, { duration: REST * screen });
+    }
 
     ScrollTrigger.sort(); // после поворота экрана сцена собирается заново, но считаться должна первой
     const st = tl.scrollTrigger;

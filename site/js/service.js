@@ -71,16 +71,16 @@ const deepsFollow = (put, speed = 0.12) => {
   };
 };
 
-// ---------- Политика: лампа закрывает данные ----------
+// ---------- Политика: лампа открывает данные слева направо ----------
 (() => {
   const root = document.querySelector('.veil');
   if (!root) return;
   const shut = root.querySelector('.veil__shut'), rows = shut.firstElementChild, lamp = root.querySelector('.veil__lamp');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const END = 1.16; // лампа правее строк, всё закрыто
+  const END = 1.16; // лампа правее строк, всё открыто и читается
   const W = () => root.clientWidth;
-  const light = deepsFollow((x) => { // слева от лампы закрыто, справа открыто
-    const t = x - W();
+  const light = deepsFollow((x) => { // слева от лампы открыто, справа закрыто: читаем как обычно, слева направо
+    const t = x + W() * 0.3; // левый край шторки (она шире строк на 30%) идёт за лампой
     shut.style.transform = `translateX(${t}px) skewX(-11deg)`;
     rows.style.transform = `skewX(11deg) translateX(${-t}px)`;
     lamp.style.transform = `translateX(${x}px) skewX(-11deg)`;

@@ -15,7 +15,10 @@
     return (Y[n] + (Y[n + 1] - Y[n]) * (i - n)) / 740;
   };
 
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+  // на телефоне (до 600px) блок не закрепляется: линия рисуется, пока блок проходит экран
+  gsap.matchMedia().add({ motion: '(prefers-reduced-motion: no-preference)', narrow: '(max-width: 600px)' }, (ctx) => {
+    if (!ctx.conditions.motion) return;
+    const narrow = ctx.conditions.narrow;
     root.classList.add('is-drawn');
     const state = { p: START };
     let W, H, view, rest;
@@ -34,7 +37,9 @@
     }
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: root, pin: true, start: 'top top', end: () => `+=${innerHeight * 1.5}`, scrub: deepsScroll.scrub(0.6), invalidateOnRefresh: true, onRefresh: measure },
+      scrollTrigger: narrow
+        ? { trigger: root, start: 'top 85%', end: 'bottom 80%', scrub: deepsScroll.scrub(0.6), invalidateOnRefresh: true, onRefresh: measure }
+        : { trigger: root, pin: true, start: 'top top', end: () => `+=${innerHeight * 1.5}`, scrub: deepsScroll.scrub(0.6), invalidateOnRefresh: true, onRefresh: measure },
     });
     tl.to(state, { p: 1, duration: 5, ease: 'sine.inOut', onUpdate: draw }, 0)
       .fromTo(spark, { opacity: 1 }, { opacity: 0, duration: 0.5 }, 4.5)

@@ -171,23 +171,84 @@
   }
 
   /* ---------- Заявка ---------- */
+  // Телефон с выбором страны (intl-tel-input, как в окне записи): библиотека грузится, когда форма близко или поле в фокусе.
+  // На сервер уходит полный международный номер (phone_full) и страна (phone_country).
   const form = document.querySelector('.ask__form');
   const state = form.querySelector('.ask__state');
   const submit = form.querySelector('[type="submit"]');
+  const phoneEl = form.elements.phone;
+  const ITI = 'https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/';
+  const loadUtils = () => import(`${ITI}js/utils.js`);
+  let iti = null, lib = null, wanted = '';
+  const load = () => lib ||= new Promise((resolve, reject) => {
+    if (window.intlTelInput) { resolve(); return; }
+    if (!document.querySelector(`link[href="${ITI}css/intlTelInput.min.css"]`)) {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = `${ITI}css/intlTelInput.min.css`;
+      document.head.append(css);
+    }
+    const js = document.createElement('script');
+    js.src = `${ITI}js/intlTelInput.min.js`;
+    js.onload = () => (window.intlTelInput ? resolve() : reject(new Error('intl-tel-input')));
+    js.onerror = reject;
+    document.head.append(js);
+    setTimeout(() => reject(new Error('timeout')), 8000);
+  }).catch(() => null); // CDN недоступен: остаётся обычное поле, проверка по числу цифр
+  async function phone() {
+    await load();
+    if (iti || !window.intlTelInput) return;
+    iti = window.intlTelInput(phoneEl, {
+      initialCountry: 'ru',
+      countryOrder: ['ru', 'by', 'kz', 'uz', 'am', 'az', 'kg', 'tj'],
+      countryNameLocale: 'ru',
+      uiTranslations: {
+        selectedCountryAriaLabel: 'Страна для номера: ${countryName} (${dialCode}). Изменить',
+        noCountrySelected: 'Выберите страну',
+        countryListAriaLabel: 'Список стран',
+        searchPlaceholder: 'Поиск страны',
+        clearSearchAriaLabel: 'Очистить поиск',
+        closeCountrySelectorAriaLabel: 'Закрыть',
+        searchEmptyState: 'Ничего не нашлось',
+        searchSummaryAria: (n) => (n ? `Найдено стран: ${n}` : 'Ничего не нашлось'),
+      },
+      countrySearch: true,
+      separateDialCode: true,
+      strictMode: true,
+      loadUtils,
+      hiddenInputs: () => ({ phone: 'phone_full', country: 'phone_country' }),
+      fullscreenParent: form, // список стран на телефоне внутри формы: там его цвета
+      containerClass: 'ask__iti',
+    });
+    phoneEl.addEventListener('countrychange', () => { if (tried) check(phoneEl); });
+    if (wanted) { iti.setNumber(wanted); wanted = ''; }
+  }
+  if ('IntersectionObserver' in window) {
+    const soon = new IntersectionObserver(([e]) => { if (e.isIntersecting) { soon.disconnect(); phone(); } }, { rootMargin: '600px 0px' });
+    soon.observe(form);
+  }
+  phoneEl.addEventListener('focus', phone, { once: true });
+
   const say = (field, text) => {
     const box = document.getElementById(`${field.id}-error`);
     if (box) box.textContent = text;
     field.setAttribute('aria-invalid', String(Boolean(text)));
     return !text;
   };
+  const PHONE = {
+    TOO_SHORT: 'В номере не хватает цифр.',
+    TOO_LONG: 'В номере лишние цифры.',
+    INVALID_COUNTRY_CODE: 'Проверьте код страны.',
+  };
   const rules = {
     name: (v) => (v.trim() ? '' : 'Напишите, как к вам обращаться.'),
-    contact: (v) => {
-      const s = v.trim(), digits = s.replace(/\D/g, '').length;
-      if (!s) return 'Укажите телефон или ник, чтобы мы могли ответить.';
-      if (/^@?[\p{L}\d_.]{3,}$/u.test(s) && !/^\+?[\d\s()-]+$/.test(s)) return '';
-      if (/t\.me\/|max\.ru\//i.test(s)) return '';
-      return digits >= 10 && digits <= 15 ? '' : 'Проверьте номер: в нём должно быть от 10 до 15 цифр. Или укажите ник, например @deeps.';
+    phone: (v) => {
+      if (!v.trim()) return 'Укажите телефон, чтобы мы могли ответить.';
+      const valid = iti?.isValidNumber();
+      if (valid === true) return '';
+      if (valid === false) return PHONE[iti.getValidationError()] ?? 'Проверьте номер: для выбранной страны он не подходит.';
+      const digits = v.replace(/\D/g, '').length; // проверка номера ещё не загрузилась
+      return digits >= 10 && digits <= 15 ? '' : 'Проверьте номер: в нём должно быть от 10 до 15 цифр.';
     },
     agree: (_, el) => (el.checked ? '' : 'Без согласия мы не сможем принять заявку.'),
   };
@@ -198,13 +259,22 @@
     el.addEventListener(el.type === 'checkbox' ? 'change' : 'blur', () => { if (tried) check(el); });
     el.addEventListener('input', () => { if (tried && el.getAttribute('aria-invalid') === 'true') check(el); });
   });
+  const full = () => iti?.getNumber() || phoneEl.value.trim();
 
-  // Итог показывают отдельные страницы. При ошибке поля сохраняются до конца визита, чтобы не вводить их снова
-  const DRAFT = 'deeps-request', FIELDS = ['name', 'contact', 'task'];
+  // Итог показывают отдельные страницы. При ошибке поля сохраняются до конца визита, чтобы не вводить их снова.
+  // В черновике contact — полный номер (так его оставляет и окно записи), nick — ник в мессенджере
+  const DRAFT = 'deeps-request';
   const keep = (key, value) => { try { if (value === null) sessionStorage.removeItem(key); else sessionStorage.setItem(key, value); return true; } catch { return false; } };
   try {
     const draft = JSON.parse(sessionStorage.getItem(DRAFT));
-    if (draft) FIELDS.forEach((name) => { form.elements[name].value = draft[name] ?? ''; });
+    if (draft) {
+      form.elements.name.value = draft.name ?? '';
+      form.elements.task.value = draft.task ?? '';
+      form.elements.nick.value = draft.nick ?? '';
+      const number = draft.contact ?? '';
+      if (/^\+?[\d\s()-]+$/.test(number)) { phoneEl.value = number; wanted = number; }
+      else if (number && !draft.nick) form.elements.nick.value = number; // старый черновик: там мог быть ник
+    }
   } catch {}
   const done = () => {
     keep(DRAFT, null);
@@ -212,7 +282,8 @@
     location.href = 'request-sent.html';
   };
   const fail = () => {
-    const saved = keep(DRAFT, JSON.stringify(Object.fromEntries(FIELDS.map((name) => [name, form.elements[name].value]))));
+    const v = (n) => form.elements[n].value.trim();
+    const saved = keep(DRAFT, JSON.stringify({ name: v('name'), contact: full(), nick: v('nick'), task: form.elements.task.value }));
     if (saved && navigator.onLine) { location.href = 'request-error.html'; return; }
     // без интернета другая страница не откроется, поэтому сообщаем здесь
     state.innerHTML = navigator.onLine
@@ -231,11 +302,14 @@
     if (form.elements.company.value) { done(); return; } // заполнил робот: делаем вид, что всё в порядке
     const endpoint = form.dataset.endpoint;
     if (!endpoint) { fail(); return; }
+    const data = new FormData(form);
+    data.set('phone_full', full());
+    data.set('phone_country', iti?.getSelectedCountry()?.iso2 ?? '');
     sending = true;
     submit.setAttribute('aria-disabled', 'true');
     state.textContent = 'Отправляем…';
     try {
-      const answer = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const answer = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
       if (!answer.ok) throw new Error(answer.status);
       done();
     } catch {

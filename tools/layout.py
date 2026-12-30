@@ -22,7 +22,7 @@ def page(title, desc, main, css, js=(), body='', current=None, up='', extra=''):
     if current: h = h.replace(f'class="nav__link" href="{current[0]}"', f'class="nav__link" href="{current[0]}" aria-current="{current[1]}"')
     f = re.sub(r'  <script src="js/team\.js\?v=\d+"></script>', lambda m: '\n'.join(f'  <script src="js/{x}"></script>' for x in js), foot)
     out = h + main + f
-    return re.sub(r'((?:href|src|data-src|action)=")(\./|(?=(?:assets|css|js|journal)/|[\w-]+\.html))', lambda m: m.group(1) + up, out) if up else out
+    return re.sub(r'((?:href|src|data-src|action)=")(\./|(?=(?:assets|css|js|journal|services)/|[\w-]+\.html))', lambda m: m.group(1) + up, out) if up else out
 
 def crumbs(*items):
     li = ''.join(f'<li><a href="{u}">{t}</a></li>' if u else f'<li aria-current="page">{t}</li>' for t, u in items)

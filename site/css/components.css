@@ -96,6 +96,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round
   margin-inline: var(--gutter);
   border-bottom: 1px solid rgb(211 214 218 / .16);
 }
+.header__logo { display: inline-flex; padding-block: 12px; }
 .header__logo img { width: clamp(150px, 13vw, 200px); height: auto; }
 .nav { margin-inline: auto; }
 .nav__list { display: flex; gap: clamp(16px, 2.3vw, 40px); }
@@ -142,6 +143,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round
 }
 .header__cta { min-height: 44px; padding-inline: 20px; font-size: .75rem; }
 .header__menu { display: none; }
+.header__bar { transform-box: view-box; transform-origin: 12px 12px; transition: transform .35s var(--ease); }
+.header__menu[aria-expanded="true"] .header__bar:first-child { transform: rotate(45deg) translateY(4px); }
+.header__menu[aria-expanded="true"] .header__bar:last-child { transform: rotate(-45deg) translateY(-4px); }
+@media (prefers-reduced-motion: reduce) { .header__bar { transition-duration: .01ms; } }
 
 /* Первый экран */
 /* Высота ровно в экран. Фото не растягивается: машина стоит у нижнего края в своём масштабе и не заходит под текст */
@@ -293,17 +298,24 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round
 @media (max-width: 600px) {
   body { font-size: 1rem; }
   .header__cta { display: none; }
-  .hero__kicker { font-size: .6875rem; letter-spacing: .16em; }
+  .hero__kicker { font-size: .75rem; letter-spacing: .12em; }
   .hero__kicker::after { display: none; }
   .hero__text p { margin-top: 12px; }
   .hero__actions { gap: 10px; }
   .hero__actions .button { flex: 1 1 100%; }
+  /* длинная надпись («Получить бесплатную консультацию») на узком экране переносится внутри кнопки */
+  .hero__actions .button { white-space: normal; text-align: center; line-height: 1.25; padding-block: 8px; }
+  .hero__actions .button > span { flex: 0 1 auto; }
   .hero__media { flex-basis: 66vw; max-height: 85vw; margin-top: 0; }
   .hero__slide { object-position: 82% 100%; }
-  .pager { top: auto; bottom: auto; position: relative; order: 3; display: flex; justify-content: flex-end; right: 0; padding: 8px var(--gutter) 20px; }
-  .benefits { grid-template-columns: 1fr 1fr; font-size: .75rem; }
-  .benefits li { gap: 12px; padding-block: 10px; }
-  .benefits svg { width: 30px; height: 30px; }
+  /* значок у второй кнопки справа, как стрелка у первой */
+  /* текст по центру, значки обеих кнопок в одном столбце у правого края */
+  .hero__actions .button { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; gap: 10px; padding-inline: 20px; }
+  .hero__actions .button > span { grid-column: 2; grid-row: 1; }
+  .hero__actions .button > svg { grid-column: 3; grid-row: 1; justify-self: center; }
+  /* стрелки слайдов лежат на самом кадре, внизу справа */
+  .pager { top: auto; bottom: 14px; right: var(--gutter); z-index: 2; display: flex; gap: 10px; }
+  .benefits { display: none; } /* на телефоне полоса преимуществ не нужна */
 }
 /* Маленький телефон: всё то же, но плотнее, чтобы машина осталась на первом экране */
 @media (max-width: 600px) and (max-height: 740px) {
@@ -313,7 +325,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round
   .hero__actions { gap: 8px; margin-top: 16px; }
   .hero__actions .button { min-height: 44px; }
   .hero__media { flex-basis: 48vw; }
-  .pager { padding-block: 4px 10px; }
+  .pager { bottom: 10px; }
 }
 /* Планшет лёжа: столбиком в экран не помещается, поэтому текст и машина рядом, как на компьютере */
 @media (min-width: 900px) and (max-width: 1179px) and (orientation: landscape) {
@@ -393,6 +405,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round
   .about__car--right { left: calc(47.6 * var(--u)); top: calc(.7 * var(--u)); width: calc(25.4 * var(--u)); }
   .about__car--center { top: calc(9 * var(--u)); }
   .is-passage .about__cars { bottom: 22%; }
+}
+/* телефон: блок ближе к первому экрану; заголовок, машины и текст идут друг за другом без пустоты между ними */
+@media (max-width: 600px) {
+  .about__stage { padding-top: 36px; }
+  .is-passage .about__stage { display: flex; flex-direction: column; align-items: center; gap: 28px; padding-top: 5svh; }
+  .is-passage .about__title, .is-passage .about__cars, .is-passage .about__lead { position: relative; inset: auto; flex: none; margin: 0; }
 }
 
 /* Услуги: фото во всю высоту, следующие услуги стоят за ним наклонными створками.
@@ -478,6 +496,30 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round
 .is-passage .services.is-driven { height: 100vh; height: 100lvh; min-height: 0; padding-bottom: calc(100lvh - 100svh); }
 @media (max-width: 900px) {
   .services.is-driven { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+}
+
+/* Телефон: обычный слайдер. Лента листается пальцем с примагничиванием карточек, снизу счётчик и стрелки (services.js) */
+@media (max-width: 600px) {
+  .services { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; padding-bottom: 28px; }
+  .services__name { grid-column: 1 / -1; padding: 28px var(--gutter) 18px; }
+  /* лента едет целиком (transform), карточки одной высоты, кнопка прижата к низу */
+  .services__track { grid-column: 1 / -1; gap: 12px; overflow: visible; padding: 0 var(--gutter); touch-action: pan-y; transition: transform .6s var(--ease); }
+  .service { display: flex; flex-direction: column; width: calc(100vw - 2 * var(--gutter) - 28px); }
+  .service__copy { display: flex; flex: 1; flex-direction: column; }
+  .service__body { display: flex; flex: 1; flex-direction: column; }
+  .service .button { margin-top: auto; }
+  .service__panel { display: block; flex: none; aspect-ratio: 1; min-height: 0; overflow: hidden; background: var(--graphite); }
+  .service__copy { padding-top: 18px; }
+  .service__title { font-size: 1.45rem; }
+  .service__title button { cursor: default; }
+  .service__text { margin: 10px 0 18px; }
+  .service .button { width: 100%; }
+  .services > .services__all { grid-column: 1; grid-row: 3; align-self: center; margin: 20px 0 0 var(--gutter); }
+  .services__arrows { display: flex; grid-column: 2; grid-row: 3; align-items: center; gap: 10px; padding: 20px var(--gutter) 0 0; }
+  .services__arrows[hidden] { display: none; }
+  .services__arrows .icon-button { border: 1px solid rgb(211 214 218 / .4); border-radius: 50%; }
+  .services__count { margin: 0 6px 0 0; color: #a9aeb4; font: 300 .9375rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .is-passage .services { min-height: 100svh; }
 }
 
 /* Общие детали заголовков и ссылок */
@@ -811,10 +853,135 @@ html:has(.page-inner) { scroll-padding-top: 76px; }
 .crumbs li + li::before { content: "/"; margin-right: 10px; color: #6c7177; }
 .crumbs a { display: inline-flex; align-items: center; min-height: 32px; line-height: inherit; color: var(--silver); text-decoration: none; }
 .crumbs a:hover { color: var(--white); }
+@media (max-width: 1023px), (pointer: coarse) {
+  .crumbs ol { margin-top: -6px; margin-bottom: calc(clamp(20px, 4vh, 40px) - 6px); }
+  .crumbs li, .crumbs a { min-height: 44px; }
+}
 
 /* Узкий ноутбук: восемь пунктов меню не упираются в логотип и кнопку */
 @media (min-width: 1180px) and (max-width: 1359px) {
   .nav__list { gap: 15px; }
   .header .nav__link { font-size: .75rem; }
   .header__cta { gap: 10px; padding-inline: 14px; }
+}
+
+/* ---------- Запись на сервис: панель справа, по её краю один раз проходит линия света ---------- */
+.nav__book { display: none; }
+@media (max-width: 600px) { .nav__book { display: flex; width: 100%; margin-top: 24px; } } /* в шапке кнопки на телефоне нет */
+
+/* Мобильное меню: под кнопкой записи часы работы и соцсети, чтобы связаться, не уходя со страницы */
+.nav__reach { display: none; }
+@media (max-width: 600px) {
+  .nav__reach { display: grid; gap: 14px; margin-top: 32px; padding-top: 24px; border-top: 1px solid rgb(211 214 218 / .15); }
+  .nav__reach p { color: #a9aeb4; font-size: .9375rem; }
+  .nav__reach ul { display: flex; gap: 10px; }
+  .nav__reach a { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgb(211 214 218 / .35); border-radius: 50%; color: var(--white); }
+}
+html.is-booking { overflow: hidden; }
+.book {
+  position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0;
+  border: 0; color: var(--white); background: transparent; overflow: hidden;
+  --iti-border-color: rgb(211 214 218 / .38); --iti-country-selector-bg: var(--graphite); --iti-hover-color: rgb(255 255 255 / .07);
+  --iti-icon-color: var(--silver); --iti-spacer-horizontal: 12px; --iti-mobile-popup-margin: 48px; --iti-close-icon-size: 22px;
+}
+.book::backdrop { background: rgb(5 5 6 / .78); opacity: 0; transition: opacity .35s; }
+.book.is-in::backdrop { opacity: 1; }
+.book__panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--black); box-shadow: -40px 0 80px rgb(0 0 0 / .5);
+  opacity: 0; transform: translateX(48px); transition: opacity .35s, transform .45s var(--ease);
+}
+.book.is-in .book__panel { opacity: 1; transform: none; }
+.book__beam { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: linear-gradient(transparent, #fff 30%, #fff 70%, transparent); opacity: .22; transform-origin: 50% 0; pointer-events: none; }
+.book.is-in .book__beam { animation: book-beam 1.4s var(--ease) both; }
+@keyframes book-beam { 0% { transform: scaleY(0); opacity: 1; } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: .22; } }
+.book__close { position: absolute; top: 14px; right: 12px; z-index: 1; width: 48px; height: 48px; color: var(--silver); }
+.book__close:focus-visible { outline: 1px solid var(--white); outline-offset: -4px; }
+.book__form { display: grid; gap: 26px; padding: 72px clamp(24px, 4vw, 48px) 40px; }
+.book__title { margin: 0; padding-right: 40px; font: 300 clamp(1.7rem, 3vw, 2.4rem)/1.08 var(--font-display); letter-spacing: -.04em; text-transform: uppercase; }
+.book__lead { margin: -10px 0 0; color: #c3c7cc; line-height: 1.5; }
+.book .field { display: grid; align-content: start; gap: 8px; }
+.book .field label, .book legend { color: #dadde0; font-size: .9375rem; }
+.book .field label small, .book legend small { margin-left: 6px; color: #8c9197; font-size: .8125rem; }
+.book .field input:not([type="checkbox"]) {
+  width: 100%; min-height: 52px; padding: 12px 0; border: 0; border-bottom: 1px solid rgb(211 214 218 / .38); border-radius: 0;
+  color: var(--white); background: transparent; font: inherit; font-size: 1.0625rem; caret-color: #fff;
+}
+.book .field input::placeholder { color: #6c7177; }
+.book .field input:not([type="checkbox"]):focus { outline: none; border-bottom-color: #fff; box-shadow: 0 1px 0 #fff; }
+.book .field [aria-invalid="true"] { border-bottom-color: #fff !important; border-bottom-style: dashed !important; }
+.book .field__error { margin: 0; color: #fff; font-size: .875rem; font-weight: 600; }
+.book .field__error:empty { display: none; }
+.book .field__error::before { content: "! "; }
+.book .field--trap { position: absolute; left: -100vw; width: 1px; height: 1px; overflow: hidden; }
+.book .field--check { grid-template-columns: 22px 1fr; gap: 6px 14px; align-items: start; }
+.book .field--check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--silver); cursor: pointer; }
+.book .field--check label { margin-left: -14px; padding-left: 14px; color: #c3c7cc; cursor: pointer; }
+.book .field--check a { color: var(--white); text-underline-offset: 4px; }
+.book .field--check .field__error { grid-column: 2; }
+/* услуги: переключатели, выбранный залит серебром, как главная кнопка */
+.book__services { margin: 0; padding: 0; border: 0; }
+.book__services legend { margin-bottom: 12px; padding: 0; }
+.book__choice { display: flex; flex-wrap: wrap; gap: 8px; }
+.book__choice label { position: relative; cursor: pointer; }
+.book__choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.book__choice span { display: flex; align-items: center; min-height: 44px; padding: 0 16px; box-shadow: inset 0 0 0 1px rgb(211 214 218 / .3); color: #dadde0; font-size: .9375rem; transition: color .2s, box-shadow .2s, background-color .2s; }
+.book__choice input:checked + span { color: var(--black); background: linear-gradient(100deg, #f3f4f5, #a9adb2); box-shadow: none; font-weight: 600; }
+.book__choice input:focus-visible + span { outline: 1px solid var(--white); outline-offset: 3px; }
+@media (hover: hover) { .book__choice label:hover input:not(:checked) + span { box-shadow: inset 0 0 0 1px var(--white); color: var(--white); } .book__close:hover { color: #fff; } }
+.book__end { display: grid; gap: 14px; margin-top: 4px; }
+.book__end .button { width: 100%; border: 0; font-family: inherit; cursor: pointer; }
+.book__end .button[aria-disabled="true"] { opacity: .6; cursor: progress; }
+.book__state { margin: 0; color: #dadde0; font-size: .9375rem; }
+.book__state:empty { display: none; }
+/* телефон с выбором страны в цветах сайта */
+.book .iti { display: block; width: 100%; }
+.book .iti__selected-country { color: var(--white); }
+.book .iti__selected-dial-code { color: #dadde0; font-size: 1.0625rem; }
+.book .iti__country-container { padding: 0; }
+.book .iti__dropdown-content, .book .iti__country-selector { color: var(--white); background: var(--graphite); border: 1px solid rgb(211 214 218 / .18); box-shadow: 0 24px 48px rgb(0 0 0 / .55); }
+.book .iti__search-input { min-height: 46px; border: 0; border-bottom: 1px solid rgb(211 214 218 / .18); color: var(--white); background: var(--black); font: inherit; font-size: 1rem; }
+.book .iti__search-input::placeholder { color: #8c9197; }
+.book .iti__search-input:focus { outline: none; border-bottom-color: #fff; }
+.book .iti__country { min-height: 44px; display: flex; align-items: center; }
+.book .iti__dial-code { color: #9ea3a9; }
+.book .iti__no-results { color: #c3c7cc; }
+.book .iti--fullscreen-popup.iti--detached-country-selector { background: rgb(5 5 6 / .86); }
+/* Телефон: окно целиком в один экран, без прокрутки */
+@media (max-width: 600px) {
+  .book__panel { width: 100%; box-shadow: none; }
+  .book__form { padding: 14px var(--gutter) 20px; gap: 14px; }
+  .book__beam { display: none; }
+  .book__close { top: 6px; right: 4px; }
+  .book__title { display: flex; align-items: center; min-height: 48px; padding-right: 52px; font-size: 1.3rem; }
+  .book__lead { margin-top: -8px; font-size: .875rem; line-height: 1.4; }
+  .book .field { gap: 2px; }
+  .book .field label, .book legend { font-size: .875rem; }
+  .book .field input:not([type="checkbox"]) { min-height: 44px; padding: 8px 0; font-size: 1rem; }
+  .book .iti__selected-dial-code { font-size: 1rem; }
+  .book__services legend { margin-bottom: 8px; }
+  .book__choice { gap: 6px; }
+  .book__choice span { min-height: 38px; padding: 0 12px; font-size: .875rem; }
+  .book .field--check label { font-size: .8125rem; line-height: 1.4; }
+  .book__end { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book__panel { transform: none; transition: opacity .12s; }
+  .book::backdrop { transition: opacity .12s; }
+  .book.is-in .book__beam { animation: none; }
+}
+
+/* Телефон: проекты, колесо и путь не закрепляются, поэтому блоки по высоте содержимого, без пустых полос */
+@media (max-width: 600px) {
+  .work { min-height: 0; }
+  .offer { height: auto; min-height: 0; margin-top: 96px; padding: 120px 0; } /* колесо отделено от проектов, но без пустого экрана */
+  .way { height: auto; min-height: 0; padding: calc(var(--w) * .2467 + 36px) 0 48px; }
+  .way__road { top: 20px; margin-top: 0; }
+  .way__text { position: relative; inset: auto; padding: 0 var(--gutter); }
+}
+
+/* Телефон: в подвале политика и настройки cookie в одной строке, копирайт над ними, подпись разработчика под ними */
+@media (max-width: 600px) {
+  .finale__legal { justify-content: flex-start; gap: 16px 24px; text-align: left; }
+  .finale__legal > span:first-child, .finale__legal > span:last-child { flex-basis: 100%; }
 }

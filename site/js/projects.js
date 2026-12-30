@@ -55,7 +55,8 @@
   const START = innerWidth < 1024 ? 1.34 : 1.12; // лампа и ручка ждут за краем экрана
   let driven = false, want = START, shift = 0;
   if (window.gsap && window.ScrollTrigger) {
-    gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 480px)', () => {
+    // на телефоне (до 600px) блок не закрепляется: сравнение двигают пальцем, без пустого экрана вокруг кадра
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 601px)', () => {
       driven = true;
       root.classList.add('is-driven');
       const path = { at: START };

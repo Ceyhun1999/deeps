@@ -153,3 +153,9 @@
 .read--plain .read__head { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); }
 @media (max-width: 860px) { .read--plain .read__head { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 1200px) { .read--plain .read__body { grid-template-columns: 17rem minmax(0, 44rem); justify-content: start; gap: 56px clamp(60px, 9vw, 170px); } }
+
+/* Телефон: после первого экрана отступ как на странице «О нас», около 100px */
+@media (max-width: 600px) {
+  .cover { padding-bottom: 24px; }
+  .notes { padding-top: 72px; }
+}

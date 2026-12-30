@@ -22,7 +22,7 @@
   const part = (share, ready) => Promise.resolve(ready).catch(() => {}).then(() => { loaded += share; });
   const picture = (src) => { const i = new Image(); i.src = src; return i.decode(); };
   part(0.3, picture('assets/slide-atelier.webp'));
-  part(0.1, picture('assets/deeps-wordmark.webp'));
+  part(0.1, picture('assets/deeps-wordmark.webp?v=2'));
   part(0.2, new Promise((r) => addEventListener('DOMContentLoaded', () => document.fonts.ready.then(r))));
   part(0.4, new Promise((r) => document.addEventListener('deeps:scene', r, { once: true, capture: true })));
 

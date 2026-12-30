@@ -12,6 +12,8 @@
 .bay__box { position: relative; display: block; width: 100%; height: var(--box); padding: 0; border: 0; overflow: hidden; background: #050506; transform: skewX(-11deg); cursor: pointer; touch-action: manipulation; }
 .bay__in { position: absolute; inset: 0 calc(var(--box) * -.0985); transform: skewX(11deg); }
 .bay__in img { width: 100%; height: 100%; object-fit: cover; }
+/* худи клиента: в узкой плитке на компьютере в кадре надпись DEEPS на рукаве целиком, в широких видно и D на груди */
+@media (min-width: 1024px) { .bay__in img[src*="store-apparel"] { object-position: 74% 50%; } }
 /* ставня: профиль из ламелей, внизу планка, под ней щель света */
 .bay__door { position: absolute; inset: -1% 0 0; background: linear-gradient(90deg, rgb(0 0 0 / .5), transparent 18% 74%, rgb(0 0 0 / .6)), linear-gradient(rgb(255 255 255 / .07), transparent 40%, rgb(0 0 0 / .35)), repeating-linear-gradient(#383c41 0 1px, #26292d 2px 8px, #17191c 14px, #0c0d0f 15px 16px); transform: translateY(-8%); will-change: transform; }
 .bay__door::before { content: ""; position: absolute; inset: auto 0 0; height: 14px; background: linear-gradient(#5b6067, #2b2e32 45%, #121315); }
@@ -51,3 +53,12 @@
   .bay h2 { font-size: 1.3rem; }
   .base .button { width: 100%; }
 }
+
+/* Телефон: после первого экрана отступ как на странице «О нас», около 100px */
+@media (max-width: 600px) {
+  .shop { padding-bottom: 32px; }
+  .base { padding-top: 64px; }
+}
+
+/* Телефон: знак D под текстом не нужен */
+@media (max-width: 600px) { .base__mark { display: none; } .base { padding-bottom: 72px; } }

@@ -106,8 +106,9 @@
   .reach__pin { --pin-x: 76%; --pin-y: 19%; }
   .ways { grid-template-columns: 1fr; gap: 64px; }
   .ask { grid-template-columns: 1fr; grid-template-rows: auto auto; min-height: 0; }
-  .ask__map { grid-column: 1; grid-row: 1; min-height: 0; height: min(110vw, 460px); margin-inline: var(--gutter); clip-path: none; }
-  .ask__form { grid-row: 2; padding: 40px var(--gutter) 88px; }
+  /* на телефоне сначала форма: карта ловит палец и мешает долистать до неё */
+  .ask__form { grid-row: 1; padding: 72px var(--gutter) 48px; }
+  .ask__map { grid-column: 1; grid-row: 2; min-height: 0; height: min(72vw, 380px); margin: 0 var(--gutter) 88px; clip-path: none; }
 }
 @media (max-width: 600px) {
   .reach { padding-bottom: 48px; }
@@ -121,3 +122,28 @@
 @media (max-height: 520px) and (orientation: landscape) {
   .reach { min-height: 560px; }
 }
+
+/* Телефон: после первого экрана отступ как на странице «О нас», около 100px */
+@media (max-width: 600px) {
+  .reach { padding-bottom: 24px; }
+  .ways { padding-top: 58px; }
+}
+
+/* Телефон с выбором страны (intl-tel-input): цвета темы, как в окне записи */
+.ask__form {
+  --iti-border-color: rgb(211 214 218 / .38); --iti-country-selector-bg: var(--graphite); --iti-hover-color: rgb(255 255 255 / .07);
+  --iti-icon-color: var(--silver); --iti-spacer-horizontal: 12px; --iti-mobile-popup-margin: 48px; --iti-close-icon-size: 22px;
+}
+.ask__form .iti { display: block; width: 100%; }
+.ask__form .iti__selected-country { color: var(--white); }
+.ask__form .iti__selected-dial-code { color: #dadde0; font-size: 1.0625rem; }
+.ask__form .iti__country-container { padding: 0; }
+.ask__form .iti__dropdown-content, .ask__form .iti__country-selector { color: var(--white); background: var(--graphite); border: 1px solid rgb(211 214 218 / .18); box-shadow: 0 24px 48px rgb(0 0 0 / .55); }
+.ask__form .iti__search-input { min-height: 46px; border: 0; border-bottom: 1px solid rgb(211 214 218 / .18); color: var(--white); background: var(--black); font: inherit; font-size: 1rem; }
+.ask__form .iti__search-input::placeholder { color: #8c9197; }
+.ask__form .iti__search-input:focus { outline: none; border-bottom-color: #fff; }
+.ask__form .iti__country { min-height: 44px; display: flex; align-items: center; }
+.ask__form .iti__dial-code { color: #9ea3a9; }
+.ask__form .iti__no-results { color: #c3c7cc; }
+.ask__form .iti--fullscreen-popup.iti--detached-country-selector { background: rgb(5 5 6 / .86); }
+.ask__form .field input::placeholder { color: #6c7177; }
