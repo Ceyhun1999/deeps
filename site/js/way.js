@@ -15,7 +15,7 @@
     return (Y[n] + (Y[n + 1] - Y[n]) * (i - n)) / 740;
   };
 
-  // на телефоне (до 600px) блок не закрепляется: линия рисуется, пока блок проходит экран
+  // на телефоне (до 600px) короткий блок встаёт в центре экрана, соседи видны; линия рисуется за 1,2 экрана прокрутки
   gsap.matchMedia().add({ motion: '(prefers-reduced-motion: no-preference)', narrow: '(max-width: 600px)' }, (ctx) => {
     if (!ctx.conditions.motion) return;
     const narrow = ctx.conditions.narrow;
@@ -38,7 +38,7 @@
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: narrow
-        ? { trigger: root, start: 'top 85%', end: 'bottom 80%', scrub: deepsScroll.scrub(0.6), invalidateOnRefresh: true, onRefresh: measure }
+        ? { trigger: root, pin: true, anticipatePin: 1, start: 'center center', end: () => `+=${innerHeight * 1.2}`, scrub: deepsScroll.scrub(0.6), invalidateOnRefresh: true, onRefresh: measure }
         : { trigger: root, pin: true, start: 'top top', end: () => `+=${innerHeight * 1.5}`, scrub: deepsScroll.scrub(0.6), invalidateOnRefresh: true, onRefresh: measure },
     });
     tl.to(state, { p: 1, duration: 5, ease: 'sine.inOut', onUpdate: draw }, 0)
