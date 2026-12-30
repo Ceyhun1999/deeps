@@ -1011,7 +1011,7 @@ html.is-booking { overflow: hidden; }
 /* Телефон: проекты, колесо и путь не закрепляются, поэтому блоки по высоте содержимого, без пустых полос */
 @media (max-width: 600px) {
   .work { min-height: 0; }
-  .offer { height: auto; min-height: 0; margin-top: 96px; padding: 120px 0; } /* колесо отделено от проектов, но без пустого экрана */
+  .offer { height: auto; min-height: 0; margin: 96px 0 230px; padding: 120px 0; } /* снизу столько же воздуха, сколько от текста проектов до колеса */
   .way { height: auto; min-height: 0; padding: calc(var(--w) * .2467 + 36px) 0 48px; }
   .way__road { top: 20px; margin-top: 0; }
   .way__text { position: relative; inset: auto; padding: 0 var(--gutter); }
