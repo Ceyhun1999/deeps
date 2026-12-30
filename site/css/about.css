@@ -89,4 +89,6 @@
 @media (max-width: 600px) {
   .story { padding-bottom: 40px; }
   .creed { padding-top: 57px; }
+  /* подпись «Что мы делаем сегодня» не видна, но остаётся названием блока для экранных читалок */
+  .today__title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
